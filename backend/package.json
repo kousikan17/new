@@ -1,0 +1,23 @@
+{
+  "name": "ctug-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal Express proxy between the CTUG React frontend and the existing Google Apps Script Web App. Not a database — Google Sheets/Drive (via Apps Script) remain the only persistent store.",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "multer": "^2.0.0"
+  }
+}

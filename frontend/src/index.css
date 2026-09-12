@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply font-body text-slate-50 antialiased;
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(900px circle at 15% -10%, rgba(62, 99, 221, 0.16), transparent 55%),
+    radial-gradient(700px circle at 100% 20%, rgba(34, 211, 238, 0.07), transparent 50%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  @apply font-display text-slate-50;
+}
+
+::selection {
+  background-color: rgba(62, 99, 221, 0.4);
+  color: #ffffff;
+}
+
+.container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-primary {
+  @apply btn bg-electric-500 text-white hover:bg-electric-400 shadow-glow focus-visible:ring-electric-400;
+}
+
+.btn-gold {
+  @apply btn bg-electric-500 text-white hover:bg-electric-400 shadow-glow focus-visible:ring-electric-400;
+}
+
+.btn-outline {
+  @apply btn text-slate-100 hover:bg-white/5 focus-visible:ring-electric-400;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.btn-outline:hover {
+  border-color: rgba(108, 137, 229, 0.6);
+}
+
+.btn-outline-light {
+  @apply btn text-white hover:bg-white/10 focus-visible:ring-white;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.card {
+  @apply rounded-2xl bg-ink-800 shadow-card hover:shadow-card-hover transition-all duration-300;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.input {
+  @apply w-full rounded-xl bg-white/5 px-4 py-2.5 text-sm text-slate-50 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-electric-500 focus:border-transparent transition;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.label {
+  @apply mb-1.5 block text-sm font-medium text-slate-300;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+}
+
+.bg-grid-overlay {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
