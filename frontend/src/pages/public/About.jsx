@@ -39,7 +39,11 @@ export default function About() {
   useEffect(() => {
     publicApi
       .getPages()
-      .then((res) => setContent(res.data.pages?.about || null))
+      .then((res) => {
+        const pages = res.data.data || [];
+        const aboutPage = pages.find(p => p.slug === 'about');
+        setContent(aboutPage?.content || null);
+      })
       .catch(() => setContent(null));
   }, []);
 
@@ -47,35 +51,38 @@ export default function About() {
     <>
       <SEO title="About" description="Learn about CTUG Association's mission, vision, and the values that drive our work at CTUG Institute of Technology." />
 
-      <section className="relative overflow-hidden bg-ink-950 py-20 text-center border-b border-white/8">
-        <div className="pointer-events-none absolute inset-0 bg-grid-overlay bg-[size:36px_36px] opacity-30" />
-        <div className="container-page relative">
-          <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="badge bg-white/5 border border-white/10 text-gold-300 uppercase tracking-wide text-[11px] mb-4">
-            About Us
-          </motion.span>
-          <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-slate-50">
-            {content?.title || DEFAULT_TITLE}
+      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+        <div className="container-page relative z-10 flex flex-col items-center">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="font-display text-[14vw] sm:text-[12vw] lg:text-[10vw] font-bold text-spider-white uppercase leading-[0.85] tracking-tighter drop-shadow-[0_0_15px_rgba(0,168,255,0.4)]"
+          >
+            WHO <br />
+            <span className="text-spider-blue-bright">WE ARE</span>
           </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mx-auto mt-5 max-w-2xl text-slate-400">
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mt-12 max-w-2xl text-xl text-spider-muted font-body leading-relaxed"
+          >
             {content?.description || DEFAULT_DESCRIPTION}
           </motion.p>
         </div>
       </section>
 
-      {/* Vision / Mission — asymmetric layout */}
-      <section className="container-page py-20">
-        <div className="grid gap-6 lg:grid-cols-5">
+      {/* Vision / Mission */}
+      <section className="container-page py-20 lg:py-32">
+        <div className="grid gap-6 lg:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="card lg:col-span-3 p-8 lg:p-10 hover:border-electric-500/30"
+            className="bg-spider-navy rounded-3xl p-10 lg:p-14 border border-spider-blue/30 shadow-[0_0_30px_rgba(0,87,184,0.15)] flex flex-col justify-center"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-royal-500/15 text-royal-300 mb-4">
-              <Eye className="h-6 w-6" />
-            </span>
-            <h3 className="text-xl font-semibold text-slate-50 mb-3">Our Vision</h3>
-            <p className="text-slate-400 leading-relaxed">
+            <h3 className="font-display text-5xl uppercase tracking-tighter mb-6 text-spider-white">Our Vision</h3>
+            <p className="text-xl leading-relaxed text-spider-muted font-body">
               To be the launchpad where every student discovers their potential as an engineer, innovator, and
               leader — equipped to solve real problems with technology.
             </p>
@@ -86,13 +93,10 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="card lg:col-span-2 p-8 hover:border-electric-500/30"
+            className="bg-spider-blue/10 rounded-3xl p-10 lg:p-14 border border-spider-blue/30 shadow-[0_0_30px_rgba(0,168,255,0.1)] flex flex-col justify-center relative overflow-hidden"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-400/15 text-gold-300 mb-4">
-              <Compass className="h-6 w-6" />
-            </span>
-            <h3 className="text-xl font-semibold text-slate-50 mb-3">Our Mission</h3>
-            <p className="text-slate-400 leading-relaxed text-sm">
+            <h3 className="font-display text-5xl uppercase tracking-tighter mb-6 text-spider-white">Our Mission</h3>
+            <p className="text-xl leading-relaxed text-spider-muted font-body relative z-10">
               To organize high-quality workshops, competitions, and industry interactions that build practical
               skills and connect students with real-world opportunities.
             </p>
@@ -105,14 +109,14 @@ export default function About() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.15 }}
-          className="card mt-6 p-8 lg:p-10"
+          className="bg-[#050505] rounded-3xl p-10 lg:p-14 border border-spider-blue/20 mt-6 shadow-[0_0_20px_rgba(0,87,184,0.1)]"
         >
-          <h3 className="text-xl font-semibold text-slate-50 mb-6">Our Objectives</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <h3 className="font-display text-4xl uppercase tracking-tighter mb-10 text-spider-white">Our Objectives</h3>
+          <div className="grid gap-6 sm:grid-cols-2">
             {objectives.map((o) => (
-              <div key={o} className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 mt-0.5 shrink-0 text-mint-400" />
-                <p className="text-sm text-slate-400 leading-relaxed">{o}</p>
+              <div key={o} className="flex items-start gap-4 p-5 border border-spider-blue/20 rounded-2xl bg-spider-navy">
+                <CheckCircle2 className="h-8 w-8 shrink-0 text-spider-red" />
+                <p className="text-lg text-spider-muted leading-relaxed font-body">{o}</p>
               </div>
             ))}
           </div>
@@ -120,58 +124,24 @@ export default function About() {
       </section>
 
       {/* Core values */}
-      <section className="border-y border-white/8 bg-white/[0.02] py-20">
-        <div className="container-page">
-          <SectionTitle eyebrow="What drives us" title="Our Core Values" subtitle="The principles behind every event we run and every decision we make." />
-          <div className="mt-12 grid gap-6 sm:grid-cols-3">
+      <section className="bg-spider-navy py-24 lg:py-32 border-t border-spider-blue/20 shadow-[0_0_50px_rgba(0,168,255,0.1)_inset]">
+        <div className="container-page relative z-10">
+          <div className="text-center mb-16">
+            <h2 className="font-display text-6xl lg:text-7xl uppercase tracking-tighter text-spider-white mb-6 drop-shadow-[0_0_10px_rgba(0,168,255,0.3)]">Our Core Values</h2>
+            <p className="text-xl text-spider-muted max-w-2xl mx-auto">The principles behind every event we run and every decision we make.</p>
+          </div>
+          
+          <div className="grid gap-6 sm:grid-cols-3">
             {cards.map((c, i) => (
-              <motion.div key={c.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="card p-8 text-center hover:border-electric-500/30">
-                <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-electric-500/15 text-electric-300 ring-1 ring-electric-500/20">
-                  <c.icon className="h-7 w-7" />
+              <motion.div key={c.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-[#050505] border border-spider-blue/30 rounded-3xl text-center p-10 shadow-[0_0_20px_rgba(0,87,184,0.15)] hover:shadow-[0_0_30px_rgba(0,168,255,0.3)] hover:border-spider-blue-bright transition-all duration-300">
+                <span className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-spider-blue/10 text-spider-blue-bright border border-spider-blue/30 shadow-[0_0_15px_rgba(0,168,255,0.3)]">
+                  <c.icon className="h-10 w-10" />
                 </span>
-                <h3 className="text-lg font-semibold text-slate-50 mb-2">{c.title}</h3>
-                <p className="text-sm text-slate-400">{c.desc}</p>
+                <h3 className="font-display text-3xl uppercase tracking-tighter text-spider-white mb-4">{c.title}</h3>
+                <p className="text-lg text-spider-muted">{c.desc}</p>
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Roadmap / activity cycle */}
-      <section className="container-page py-20">
-        <SectionTitle eyebrow="How we operate" title="Our Yearly Roadmap" subtitle="The rhythm of activities that shapes each academic year." />
-        <div className="relative mt-14">
-          <div className="absolute left-5 top-0 bottom-0 w-px bg-white/8 lg:left-1/2 lg:hidden" />
-          <div className="hidden lg:block absolute left-0 right-0 top-6 h-px bg-white/8" />
-          <div className="grid gap-8 lg:grid-cols-5">
-            {roadmap.map((step, i) => (
-              <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="relative flex gap-4 lg:flex-col lg:gap-3 lg:text-center"
-              >
-                <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink-800 border-2 border-electric-500 text-electric-300 lg:mx-auto">
-                  <step.icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h4 className="text-sm font-semibold text-slate-50">{step.title}</h4>
-                  <p className="mt-1 text-xs text-slate-400 leading-relaxed">{step.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="container-page pb-24">
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols-4">
-          <StatCounter value="100+" label="Members" />
-          <StatCounter value="25+" label="Events" />
-          <StatCounter value="10+" label="Workshops" />
-          <StatCounter value="15+" label="Achievements" />
         </div>
       </section>
     </>

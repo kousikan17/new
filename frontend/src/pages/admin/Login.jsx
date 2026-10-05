@@ -30,7 +30,7 @@ export default function Login({ basePath }) {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-ink-950 px-4 overflow-hidden">
+    <div className="admin-login relative flex min-h-screen items-center justify-center bg-ink-950 px-4 overflow-hidden">
       <NoIndex />
       <div className="pointer-events-none absolute inset-0 bg-grid-overlay bg-[size:36px_36px] opacity-30" />
       <div className="pointer-events-none absolute -top-40 -left-32 h-96 w-96 rounded-full bg-electric-500/15 blur-[120px]" />
@@ -38,7 +38,7 @@ export default function Login({ basePath }) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="card relative w-full max-w-sm p-8"
+        className="admin-login-card card relative w-full max-w-sm p-8"
       >
         <div className="mb-8 flex flex-col items-center text-center">
           <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-electric-500/15 text-electric-400 ring-1 ring-electric-500/30">
@@ -93,3 +93,4 @@ export default function Login({ basePath }) {
     </div>
   );
 }
+

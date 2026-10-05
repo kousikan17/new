@@ -31,7 +31,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm">
+      <div className="admin-toast-region fixed top-4 right-4 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm" aria-live="polite">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
@@ -39,11 +39,11 @@ export function ToastProvider({ children }) {
               initial={{ opacity: 0, y: -16, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40, scale: 0.95 }}
-              className="flex items-start gap-3 rounded-xl bg-ink-800 shadow-card-hover border border-white/10 px-4 py-3"
+              className={`admin-toast admin-toast-${t.type} flex items-start gap-3 rounded-xl bg-ink-800 shadow-card-hover border border-white/10 px-4 py-3`}
             >
               {icons[t.type]}
               <p className="flex-1 text-sm text-slate-200">{t.message}</p>
-              <button onClick={() => removeToast(t.id)} className="text-slate-500 hover:text-slate-200">
+              <button onClick={() => removeToast(t.id)} className="text-slate-500 hover:text-slate-200" aria-label="Dismiss notification">
                 <X className="h-4 w-4" />
               </button>
             </motion.div>

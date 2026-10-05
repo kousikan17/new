@@ -25,7 +25,7 @@ export default function AdminLayout({ basePath }) {
   const title = TITLES[segment] || "Admin";
 
   return (
-    <div className="flex min-h-screen bg-ink-900">
+    <div className="admin-shell flex min-h-screen bg-ink-900">
       <NoIndex />
       <aside className="hidden lg:block w-64 shrink-0">
         <div className="sticky top-0 h-screen">
@@ -48,7 +48,7 @@ export default function AdminLayout({ basePath }) {
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "tween", duration: 0.25 }}
-              className="fixed inset-y-0 left-0 z-50 w-64 lg:hidden"
+              className="admin-mobile-drawer fixed inset-y-0 left-0 z-50 w-72 lg:hidden"
             >
               <AdminSidebar basePath={basePath} onNavigate={() => setSidebarOpen(false)} />
             </motion.aside>
@@ -58,7 +58,7 @@ export default function AdminLayout({ basePath }) {
 
       <div className="flex-1 min-w-0">
         <AdminNavbar onMenuClick={() => setSidebarOpen(true)} title={title} />
-        <main className="p-4 sm:p-6 lg:p-8">
+        <main className="admin-main p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

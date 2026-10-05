@@ -19,8 +19,8 @@ export function AuthProvider({ children }) {
     authApi
       .me()
       .then((res) => {
-        setAdmin(res.data.admin);
-        localStorage.setItem("ctug_admin_profile", JSON.stringify(res.data.admin));
+        setAdmin(res.data.data.admin);
+        localStorage.setItem("ctug_admin_profile", JSON.stringify(res.data.data.admin));
       })
       .catch(() => {
         localStorage.removeItem("ctug_admin_token");
@@ -28,14 +28,22 @@ export function AuthProvider({ children }) {
         setAdmin(null);
       })
       .finally(() => setLoading(false));
+
+    const handleAuthExpired = () => {
+      localStorage.removeItem("ctug_admin_token");
+      localStorage.removeItem("ctug_admin_profile");
+      setAdmin(null);
+    };
+    window.addEventListener("auth-expired", handleAuthExpired);
+    return () => window.removeEventListener("auth-expired", handleAuthExpired);
   }, []);
 
   const login = useCallback(async (email, password) => {
     const res = await authApi.login(email, password);
-    localStorage.setItem("ctug_admin_token", res.data.token);
-    localStorage.setItem("ctug_admin_profile", JSON.stringify(res.data.admin));
-    setAdmin(res.data.admin);
-    return res.data.admin;
+    localStorage.setItem("ctug_admin_token", res.data.data.token);
+    localStorage.setItem("ctug_admin_profile", JSON.stringify(res.data.data.admin));
+    setAdmin(res.data.data.admin);
+    return res.data.data.admin;
   }, []);
 
   const logout = useCallback(() => {

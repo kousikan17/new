@@ -1,10 +1,10 @@
 export default function DataTable({ columns, data, renderActions, emptyMessage = "No records found." }) {
   if (!data || data.length === 0) {
-    return <div className="card p-10 text-center text-sm text-slate-400">{emptyMessage}</div>;
+    return <div className="admin-empty-state card p-10 text-center text-sm text-slate-400">{emptyMessage}</div>;
   }
 
   return (
-    <div className="card overflow-hidden">
+    <div className="admin-table-card card overflow-hidden">
       <div className="overflow-x-auto scrollbar-thin">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
@@ -19,7 +19,7 @@ export default function DataTable({ columns, data, renderActions, emptyMessage =
           </thead>
           <tbody>
             {data.map((row) => (
-              <tr key={row.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.03] transition-colors">
+                <tr key={row.id} className="border-b border-white/5 last:border-0 hover:bg-red-500/[0.03] transition-colors">
                 {columns.map((col) => (
                   <td key={col.key} className="px-5 py-3.5 text-slate-300 align-middle">
                     {col.render ? col.render(row) : row[col.key]}

@@ -1,0 +1,196 @@
+/* Public-only Spider-Man theme. Admin styles are intentionally not referenced. */
+.public-theme {
+  --spider-red: #E10600;
+  --spider-red-dark: #8B0000;
+  --spider-blue: #0057B8;
+  --spider-blue-bright: #00A8FF;
+  --spider-black: #050505;
+  --spider-navy: #07111F;
+  --spider-dark-blue: #0B1B33;
+  --spider-white: #FFFFFF;
+  --spider-light-gray: #D7E3F4;
+  --spider-muted: #AFC4DD;
+  
+  color: var(--spider-white);
+  background: var(--spider-black);
+  font-family: Inter, system-ui, sans-serif;
+  background-image: 
+    radial-gradient(circle at 10% 10%, rgba(0, 87, 184, 0.15), transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(225, 6, 0, 0.15), transparent 40%);
+  background-size: auto, auto;
+}
+
+.public-theme main { background: transparent; }
+.public-theme h1,
+.public-theme h2,
+.public-theme h3,
+.public-theme h4,
+.public-theme h5,
+.public-theme h6,
+.public-theme .font-display {
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  font-style: italic;
+}
+.public-theme .font-body { font-family: Inter, system-ui, sans-serif; }
+
+
+/* Navigation */
+.public-theme header,
+.public-theme > div[class*="sticky"] {
+  background: rgba(5,5,5,.94) !important;
+  border-color: rgba(0,168,255,.2) !important;
+  backdrop-filter: blur(14px);
+}
+.public-theme header a,
+.public-theme header span,
+.public-theme nav a { color: var(--spider-muted); }
+.public-theme header a:hover,
+.public-theme header a.text-cyprus-400,
+.public-theme nav a:hover,
+.public-theme nav a.text-cyprus-400 { color: var(--spider-red) !important; }
+.public-theme header a.text-cyprus-400,
+.public-theme nav a.text-cyprus-400 { text-shadow: 0 0 16px rgba(225,6,0,.4); }
+.public-theme header .text-cyprus-400 { color: var(--spider-red) !important; }
+.public-theme nav.fixed { background: rgba(5,5,5,.98) !important; border-color: rgba(0,168,255,.2) !important; }
+.public-theme nav.fixed button { color: var(--spider-muted); }
+
+/* Shared public surfaces and controls */
+.public-theme .card,
+.public-theme .editorial-card,
+.public-theme .editorial-card-black {
+  background: linear-gradient(145deg, var(--spider-navy), var(--spider-dark-blue)) !important;
+  border: 1px solid rgba(0,168,255,.2) !important;
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.04);
+}
+.public-theme .btn-primary,
+.public-theme .btn-gold {
+  background: var(--spider-red) !important;
+  color: var(--spider-white) !important;
+  border: 1px solid var(--spider-red-dark) !important;
+  box-shadow: 0 8px 22px rgba(225,6,0,.25);
+  font-style: italic;
+  text-transform: uppercase;
+}
+.public-theme .btn-primary:hover,
+.public-theme .btn-gold:hover { 
+  background: #ff1a1a !important; 
+  box-shadow: 0 8px 22px rgba(225,6,0,.4);
+}
+.public-theme .btn-outline,
+.public-theme .btn-outline-light {
+  color: var(--spider-blue-bright) !important;
+  border-color: rgba(0,168,255,.4) !important;
+  background: rgba(7,17,31,.72) !important;
+  font-style: italic;
+  text-transform: uppercase;
+}
+.public-theme .btn-outline:hover,
+.public-theme .btn-outline-light:hover { 
+  color: var(--spider-white) !important; 
+  border-color: var(--spider-blue-bright) !important; 
+  background: var(--spider-blue) !important; 
+}
+.public-theme .input {
+  color: var(--spider-white) !important;
+  background: var(--spider-navy) !important;
+  border: 1px solid var(--spider-blue) !important;
+  border-radius: 6px;
+}
+.public-theme .input::placeholder { color: var(--spider-muted) !important; }
+.public-theme .input:focus { border-color: var(--spider-red) !important; box-shadow: 0 0 0 3px rgba(225,6,0,.15); outline: none; }
+.public-theme .label { color: var(--spider-light-gray) !important; letter-spacing: .1em; }
+.public-theme select { color-scheme: dark; color: var(--spider-white); background-color: var(--spider-navy); border-color: var(--spider-blue); }
+.public-theme select option { color: var(--spider-white); background: var(--spider-navy); }
+.public-theme :focus-visible { outline: 2px solid var(--spider-blue-bright); outline-offset: 3px; }
+.public-theme a { color: var(--spider-white); }
+.public-theme a:hover { color: var(--spider-red); }
+
+/* Hero, sections, and directory cards */
+.public-theme section[class*="bg-[#0A0A0A]"],
+.public-theme section[class*="bg-transparent"] { background: transparent; }
+.public-theme .font-display.text-sand-500 { text-shadow: 0 2px 22px rgba(0,0,0,.6); }
+.public-theme .badge { color: var(--spider-white) !important; border-color: rgba(0,168,255,.3) !important; background: rgba(0,168,255,.1) !important; }
+.public-theme .parent-event-section > div {
+  background: linear-gradient(145deg, var(--spider-navy), var(--spider-dark-blue)) !important;
+  border-color: rgba(0,168,255,.2) !important;
+  border-radius: 12px;
+}
+.public-theme .parent-event-section h2,
+.public-theme .parent-event-section h3,
+.public-theme .parent-event-section .text-cyprus-300,
+.public-theme .parent-event-section .text-cyprus-400 { color: var(--spider-white) !important; }
+.public-theme .parent-event-section .text-sand-500\/60,
+.public-theme .parent-event-section .text-sand-500\/65 { color: var(--spider-muted) !important; }
+.public-theme .parent-event-section .border-cyprus-400\/60 { border-color: rgba(0,168,255,.2) !important; }
+.public-theme .parent-event-section .bg-cyprus-500\/15 { background: rgba(0,87,184,.15) !important; }
+.public-theme .parent-event-section .grid .border-glow,
+.public-theme .parent-event-section a { border-radius: 8px; }
+.public-theme .parent-event-section .group h3,
+.public-theme .parent-event-section a h3 { color: var(--spider-white) !important; }
+.public-theme .parent-event-section a:hover h3 { color: var(--spider-blue-bright) !important; }
+.public-theme .parent-event-section .text-cyprus-400 { color: var(--spider-red) !important; }
+.public-theme .parent-event-section img { filter: contrast(1.1) brightness(0.9); }
+
+/* Event cards */
+.public-theme a.group { 
+  background: linear-gradient(145deg, var(--spider-navy), var(--spider-black)) !important; 
+  border: 1px solid rgba(0,168,255,.15); 
+  position: relative;
+  overflow: hidden;
+}
+.public-theme a.group::before {
+  content: "";
+  position: absolute;
+  top: 0; right: 0;
+  width: 40px; height: 40px;
+  background: radial-gradient(circle at top right, rgba(225,6,0,0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.public-theme a.group:hover::before {
+  opacity: 1;
+}
+.public-theme a.group .text-sand-500 { color: var(--spider-white) !important; }
+.public-theme a.group .text-cyprus-400 { color: var(--spider-blue-bright) !important; }
+.public-theme a.group:hover { 
+  box-shadow: 0 16px 38px rgba(0,0,0,.6), 0 0 0 1px var(--spider-red); 
+  border-color: var(--spider-red); 
+  transform: translateY(-2px);
+}
+.public-theme a.group .border-cyprus-500\/30 { border-color: rgba(0,168,255,.2) !important; }
+.public-theme a.group .bg-cyprus-900\/20 { background: rgba(0,87,184,.1) !important; }
+
+/* Public footer */
+.public-theme footer { background: var(--spider-black) !important; border-top: 1px solid var(--spider-red) !important; position: relative; }
+.public-theme footer::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--spider-blue-bright), transparent);
+  opacity: 0.5;
+}
+.public-theme footer h4,
+.public-theme footer .text-sand-500 { color: var(--spider-white) !important; }
+.public-theme footer .text-cyprus-400 { color: var(--spider-red) !important; }
+.public-theme footer a:hover { color: var(--spider-blue-bright) !important; }
+.public-theme footer .bg-cyprus-500\/10 { background: rgba(0,87,184,.15) !important; }
+
+/* Calendar image and public registration details remain readable */
+.public-theme .bg-white { color: #202326; }
+.public-theme input[type="date"]::-webkit-calendar-picker-indicator,
+.public-theme input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(1.3); }
+.public-theme ::-webkit-scrollbar { width: 8px; height: 8px; }
+.public-theme ::-webkit-scrollbar-track { background: var(--spider-black); }
+.public-theme ::-webkit-scrollbar-thumb { background: var(--spider-blue); border-radius: 999px; }
+
+@media (max-width: 640px) {
+  .public-theme .container-page { padding-left: 1.25rem; padding-right: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-theme *, .public-theme *::before, .public-theme *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

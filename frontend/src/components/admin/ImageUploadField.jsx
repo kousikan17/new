@@ -6,10 +6,10 @@ const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 /**
- * Two ways to set an image: upload a file (goes to Express -> Apps Script ->
- * Google Drive, returns a public URL) or paste an external URL directly.
+ * Two ways to set an image: upload a file (goes to Express -> Supabase Storage,
+ * returns a public URL) or paste an external URL directly.
  * Either way, `value` ends up holding a plain URL string — that's all the
- * rest of the app (and the Google Sheet) ever stores.
+ * rest of the app ever stores.
  */
 export default function ImageUploadField({ label = "Image", value, onChange, category }) {
   const [mode, setMode] = useState("upload");
@@ -35,7 +35,7 @@ export default function ImageUploadField({ label = "Image", value, onChange, cat
     setBroken(false);
     try {
       const res = await adminApi.uploadImage(file, category, setProgress);
-      onChange(res.data.url);
+      onChange(res.data.data.url);
     } catch (err) {
       setError(err.response?.data?.message || "Upload failed. Please try again.");
     } finally {
@@ -90,7 +90,7 @@ export default function ImageUploadField({ label = "Image", value, onChange, cat
               </>
             )}
           </button>
-          <p className="mt-1.5 text-xs text-slate-500">JPG, PNG, or WEBP — up to 5MB. Uploaded to Google Drive automatically.</p>
+          <p className="mt-1.5 text-xs text-slate-500">JPG, PNG, or WEBP — up to 5MB. Stored securely in Supabase.</p>
         </div>
       ) : (
         <div className="relative">

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { ClipboardList, Search } from "lucide-react";
+import { ClipboardList, Search, Loader2, CloudUpload } from "lucide-react";
 import DataTable from "../../components/admin/DataTable";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
 import { adminApi } from "../../services/api";
+import { useToast } from "../../context/ToastContext";
 
 const columns = [
   { key: "registrationId", label: "Registration ID" },
@@ -24,33 +25,48 @@ export default function Registrations() {
   const [eventFilter, setEventFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [yearFilter, setYearFilter] = useState("All");
+  const [syncingId, setSyncingId] = useState(null);
+  const { showToast } = useToast();
 
   const load = () => {
     setLoading(true);
     setError(null);
     adminApi
-      .getRegistrationSummary()
-      .then((res) => setData(res.data))
+      .getRegistrations()
+      .then((res) => setData(res.data.data))
       .catch(() => setError("Failed to load registration data."))
       .finally(() => setLoading(false));
   };
 
   useEffect(load, []);
 
+  const syncRegistration = async (registration) => {
+    setSyncingId(registration.id);
+    try {
+      const response = await adminApi.syncRegistration(registration.id);
+      showToast(response.data.alreadySynced ? "Registration is already in the spreadsheet." : "Registration added to spreadsheet.", "success");
+      load();
+    } catch (err) {
+      showToast(err.response?.data?.message || "Failed to add registration to spreadsheet.", "error");
+    } finally {
+      setSyncingId(null);
+    }
+  };
+
   const all = data?.all || [];
-  const eventOptions = useMemo(() => ["All", ...new Set(all.map((r) => r.eventName))], [all]);
+  const eventOptions = useMemo(() => ["All", ...new Set(all.map((r) => r.events?.title).filter(Boolean))], [all]);
   const departmentOptions = useMemo(() => ["All", ...new Set(all.map((r) => r.department).filter(Boolean))], [all]);
-  const yearOptions = useMemo(() => ["All", ...new Set(all.map((r) => r.year).filter(Boolean))], [all]);
+  const yearOptions = useMemo(() => ["All", ...new Set(all.map((r) => r.academic_year).filter(Boolean))], [all]);
 
   const filtered = all.filter((r) => {
     const matchesSearch =
       !search ||
-      r.name.toLowerCase().includes(search.toLowerCase()) ||
-      r.email.toLowerCase().includes(search.toLowerCase()) ||
-      r.registrationId.toLowerCase().includes(search.toLowerCase());
-    const matchesEvent = eventFilter === "All" || r.eventName === eventFilter;
+      r.student_name?.toLowerCase().includes(search.toLowerCase()) ||
+      r.email?.toLowerCase().includes(search.toLowerCase()) ||
+      r.id?.toLowerCase().includes(search.toLowerCase());
+    const matchesEvent = eventFilter === "All" || r.events?.title === eventFilter;
     const matchesDept = departmentFilter === "All" || r.department === departmentFilter;
-    const matchesYear = yearFilter === "All" || r.year === yearFilter;
+    const matchesYear = yearFilter === "All" || r.academic_year === yearFilter;
     return matchesSearch && matchesEvent && matchesDept && matchesYear;
   });
 
@@ -108,8 +124,36 @@ export default function Registrations() {
           </select>
         </div>
 
-        <DataTable columns={columns} data={filtered.map((r) => ({ ...r, id: r.registrationId }))} emptyMessage="No registrations match these filters." />
+        <DataTable columns={[...columns, {
+          key: "sync_status",
+          label: "Spreadsheet",
+          render: (row) => {
+            const labels = { synced: "Added", pending: "Pending", failed: "Failed" };
+            const colors = { synced: "bg-emerald-400/15 text-emerald-600", pending: "bg-amber-400/15 text-amber-600", failed: "bg-red-400/15 text-red-600" };
+            return <span className={`badge ${colors[row.sync_status] || colors.pending}`}>{labels[row.sync_status] || "Pending"}</span>;
+          },
+        }]} data={filtered.map((r) => ({ 
+          ...r, 
+          id: r.id, 
+          registrationId: r.id,
+          name: r.registration_type === 'team' ? `${r.team_name} (Team)` : r.student_name,
+          eventName: r.events?.title,
+          date: r.registered_at,
+          year: r.academic_year
+        }))} emptyMessage="No registrations match these filters." renderActions={(row) => (
+          <button
+            type="button"
+            onClick={() => syncRegistration(row)}
+            disabled={row.sync_status === "synced" || syncingId === row.id}
+            className="btn-outline whitespace-nowrap px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+            title={row.sync_status === "synced" ? "Already added to spreadsheet" : "Add this registration to the spreadsheet"}
+          >
+            {syncingId === row.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />}
+            {row.sync_status === "synced" ? "Added" : "Add to Spreadsheet"}
+          </button>
+        )} />
       </div>
     </div>
   );
 }
+

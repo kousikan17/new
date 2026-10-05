@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Layers } from "lucide-react";
+import { motion } from "framer-motion";
 import ActivityCard from "../../components/public/ActivityCard";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
@@ -28,8 +29,8 @@ export default function Activities() {
     setLoading(true);
     setError(null);
     publicApi
-      .getActivities(category)
-      .then((res) => setActivities(res.data.activities))
+      .getActivities(category === "All" ? undefined : category)
+      .then((res) => setActivities(res.data.data || []))
       .catch(() => setError("We couldn't load activities right now."))
       .finally(() => setLoading(false));
   };
@@ -40,22 +41,34 @@ export default function Activities() {
     <>
       <SEO title="Activities" description="Explore the range of activities run by CTUG Association — workshops, hackathons, seminars, and more." />
 
-      <section className="relative overflow-hidden bg-ink-950 py-16 text-center border-b border-white/8">
-        <div className="pointer-events-none absolute inset-0 bg-grid-overlay bg-[size:36px_36px] opacity-30" />
-        <div className="container-page relative">
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-50">Activities</h1>
-          <p className="mx-auto mt-4 max-w-xl text-slate-400">The range of programs we run throughout the academic year.</p>
+      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+        <div className="container-page relative z-10 flex flex-col items-center">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="font-display text-[12vw] sm:text-[10vw] lg:text-[8vw] font-bold text-spider-white uppercase leading-none tracking-tighter"
+          >
+            ACTIVITIES
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mt-8 max-w-xl text-lg text-spider-muted font-body"
+          >
+            The range of programs we run throughout the academic year.
+          </motion.p>
         </div>
       </section>
 
-      <section className="container-page py-16">
-        <div className="mb-10 flex flex-wrap justify-center gap-2 scrollbar-thin">
+      <section className="container-page py-16 lg:py-24">
+        <div className="mb-16 flex flex-wrap justify-center gap-3">
           {CATEGORIES.map((c) => (
             <button
               key={c}
               onClick={() => setCategory(c)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                category === c ? "bg-electric-500 text-white" : "bg-white/5 text-slate-300 hover:bg-white/10"
+              className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${
+                category === c ? "bg-spider-blue text-spider-white border border-spider-blue-bright shadow-[0_0_15px_rgba(0,168,255,0.4)]" : "bg-spider-blue/5 text-spider-muted border border-transparent hover:bg-spider-blue/10 hover:border-spider-blue/30 hover:text-spider-white"
               }`}
             >
               {c}
@@ -70,7 +83,7 @@ export default function Activities() {
         ) : activities.length === 0 ? (
           <EmptyState icon={Layers} title="No activities found" message="There are no activities in this category yet." />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
             {activities.map((a, i) => (
               <ActivityCard key={a.id} activity={a} index={i} />
             ))}

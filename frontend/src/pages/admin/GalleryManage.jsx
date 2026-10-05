@@ -31,7 +31,7 @@ export default function GalleryManage() {
     setError(null);
     adminApi
       .listGallery()
-      .then((res) => setItems(res.data.gallery))
+      .then((res) => setItems(res.data.data))
       .catch(() => setError("Failed to load gallery."))
       .finally(() => setLoading(false));
   };
@@ -195,3 +195,4 @@ export default function GalleryManage() {
     </div>
   );
 }
+

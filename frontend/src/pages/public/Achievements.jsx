@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Award } from "lucide-react";
+import { motion } from "framer-motion";
 import AchievementCard from "../../components/public/AchievementCard";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
@@ -17,7 +18,7 @@ export default function Achievements() {
     setError(null);
     publicApi
       .getAchievements()
-      .then((res) => setAchievements(res.data.achievements))
+      .then((res) => setAchievements(res.data.data || []))
       .catch(() => setError("We couldn't load achievements right now."))
       .finally(() => setLoading(false));
   };
@@ -39,15 +40,27 @@ export default function Achievements() {
     <>
       <SEO title="Achievements" description="A timeline of CTUG Association's achievements and recognitions." />
 
-      <section className="relative overflow-hidden bg-ink-950 py-16 text-center border-b border-white/8">
-        <div className="pointer-events-none absolute inset-0 bg-grid-overlay bg-[size:36px_36px] opacity-30" />
-        <div className="container-page relative">
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-50">Achievements</h1>
-          <p className="mx-auto mt-4 max-w-xl text-slate-400">Milestones and recognitions earned by our members over the years.</p>
+      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+        <div className="container-page relative z-10 flex flex-col items-center">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="font-display text-[11vw] sm:text-[9vw] lg:text-[7vw] font-bold text-spider-white uppercase leading-none tracking-tighter"
+          >
+            ACHIEVEMENTS
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mt-8 max-w-xl text-lg text-spider-muted font-body uppercase tracking-widest font-semibold"
+          >
+            Milestones and recognitions
+          </motion.p>
         </div>
       </section>
 
-      <section className="container-page py-16">
+      <section className="container-page py-20 lg:py-32">
         {loading ? (
           <Loader label="Loading achievements..." />
         ) : error ? (
@@ -55,20 +68,20 @@ export default function Achievements() {
         ) : achievements.length === 0 ? (
           <EmptyState icon={Award} title="No achievements yet" message="Check back soon for updates." />
         ) : (
-          <div className="mx-auto max-w-4xl space-y-14">
+          <div className="mx-auto max-w-5xl space-y-24">
             {featured && (
               <div>
-                <h2 className="mb-5 text-xs font-semibold uppercase tracking-wide text-gold-300">Most Recent Highlight</h2>
+                <h2 className="mb-6 font-display text-4xl sm:text-5xl uppercase tracking-tighter text-spider-red">Featured</h2>
                 <AchievementCard achievement={featured} featured />
               </div>
             )}
+            
             {years.map((year) => (
-              <div key={year} className="relative">
-                <div className="mb-6 flex items-center gap-4">
-                  <span className="font-display text-2xl font-bold text-slate-50">{year}</span>
-                  <span className="h-px flex-1 bg-white/8" />
+              <div key={year} className="relative pt-12 border-t border-spider-blue/20">
+                <div className="mb-10">
+                  <span className="font-display text-7xl font-bold text-spider-white uppercase tracking-tighter opacity-50">{year}</span>
                 </div>
-                <div className="space-y-5">
+                <div className="space-y-8">
                   {byYear[year].map((a, i) => (
                     <AchievementCard key={a.id} achievement={a} index={i} />
                   ))}

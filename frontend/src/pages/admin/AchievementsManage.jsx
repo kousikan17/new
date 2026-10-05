@@ -43,7 +43,7 @@ export default function AchievementsManage() {
     setError(null);
     adminApi
       .listAchievements()
-      .then((res) => setAchievements(res.data.achievements))
+      .then((res) => setAchievements(res.data.data))
       .catch(() => setError("Failed to load achievements."))
       .finally(() => setLoading(false));
   };
@@ -275,3 +275,4 @@ export default function AchievementsManage() {
     </div>
   );
 }
+

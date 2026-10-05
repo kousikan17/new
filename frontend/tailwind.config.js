@@ -64,9 +64,34 @@ export default {
           500: "#10B981",
           600: "#059669",
         },
+        cyprus: {
+          400: "#0B5A54", // Muted teal
+          500: "#004741", // Primary dark teal
+          600: "#003A35", // Darker
+        },
+        sand: {
+          400: "#D8D4C8",
+          500: "#F0EDE4",
+          600: "#F5F3EC",
+        },
+        paper: {
+          500: "#F5F3EC",
+        },
+        spider: {
+          red: "#E10600",
+          "red-dark": "#8B0000",
+          blue: "#0057B8",
+          "blue-bright": "#00A8FF",
+          black: "#050505",
+          navy: "#07111F",
+          "dark-blue": "#0B1B33",
+          white: "#FFFFFF",
+          "light-gray": "#D7E3F4",
+          muted: "#AFC4DD",
+        }
       },
       fontFamily: {
-        display: ["'Sora'", "system-ui", "sans-serif"],
+        display: ["'Oswald'", "system-ui", "sans-serif"],
         body: ["'Inter'", "system-ui", "sans-serif"],
       },
       boxShadow: {

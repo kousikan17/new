@@ -37,7 +37,7 @@ export default function PagesManage() {
     setError(null);
     adminApi
       .getPages()
-      .then((res) => setPages(res.data.pages))
+      .then((res) => setPages(res.data.data))
       .catch(() => setError("Failed to load page content. Make sure the Apps Script deployment includes the Pages CMS actions."))
       .finally(() => setLoading(false));
   };
@@ -180,3 +180,4 @@ export default function PagesManage() {
     </div>
   );
 }
+

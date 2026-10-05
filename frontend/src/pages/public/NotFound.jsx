@@ -6,12 +6,12 @@ export default function NotFound() {
   return (
     <>
       <SEO title="Page Not Found" />
-      <section className="container-page flex min-h-[70vh] flex-col items-center justify-center text-center py-20">
-        <span className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-navy-50 text-navy-400">
-          <Compass className="h-8 w-8" />
+      <section className="container-page flex min-h-[70vh] flex-col items-center justify-center text-center py-20 bg-spider-navy">
+        <span className="mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-spider-red/10 text-spider-red border border-spider-red/30 shadow-[0_0_20px_rgba(225,6,0,0.2)]">
+          <Compass className="h-10 w-10" />
         </span>
-        <h1 className="text-5xl font-bold text-navy-900 mb-3">404</h1>
-        <p className="mb-8 max-w-sm text-navy-500">The page you're looking for doesn't exist or may have moved.</p>
+        <h1 className="font-display text-[15vw] sm:text-[12vw] font-bold text-spider-white leading-none uppercase tracking-tighter mb-4">404</h1>
+        <p className="mb-10 max-w-sm text-spider-muted font-body uppercase tracking-widest text-sm font-semibold">The page you're looking for doesn't exist.</p>
         <Link to="/" className="btn-primary">
           Back to Home
         </Link>

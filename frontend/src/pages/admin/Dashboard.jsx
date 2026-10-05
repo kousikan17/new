@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, CalendarClock, CalendarX, Users, UserCheck, Award, Image as ImageIcon, ClipboardList, MessageSquareWarning, Info } from "lucide-react";
+import { CalendarDays, CalendarClock, Users, UserCheck, Image as ImageIcon, ClipboardList, MessageSquareWarning, Activity } from "lucide-react";
 import DashboardCard from "../../components/admin/DashboardCard";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
@@ -17,8 +17,9 @@ export default function Dashboard() {
     adminApi
       .getDashboardStats()
       .then((res) => {
-        setStats(res.data.stats);
-        setRegistrations(res.data.registrations);
+        const payload = res.data.data;
+        setStats(payload.stats);
+        setRegistrations(payload.recentRegistrations);
       })
       .catch(() => setError("Failed to load dashboard statistics."))
       .finally(() => setLoading(false));
@@ -28,43 +29,37 @@ export default function Dashboard() {
 
   if (loading) return <Loader label="Loading dashboard..." />;
   if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!stats) return <ErrorState message="No data available." onRetry={load} />;
 
   return (
-    <div className="space-y-8">
+    <div className="admin-dashboard space-y-8">
+      <div className="admin-page-intro">
+        <p className="admin-eyebrow">CTUG ADMIN / LIVE OPERATIONS</p>
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">Command Center</h2>
+        <p className="mt-2 max-w-2xl text-sm text-slate-400">Monitor events, people, registrations, and operational signals from one secure workspace.</p>
+      </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <DashboardCard icon={CalendarDays} label="Total Events" value={stats.totalEvents} accent="royal" />
-        <DashboardCard icon={CalendarClock} label="Active Events" value={stats.activeEvents ?? "—"} accent="emerald" />
-        <DashboardCard icon={CalendarX} label="Inactive Events" value={stats.inactiveEvents ?? "—"} accent="red" />
-        <DashboardCard icon={CalendarClock} label="Upcoming Events" value={stats.upcomingEvents} accent="gold" />
-        <DashboardCard icon={Users} label="Team Members" value={stats.teamMembers} accent="emerald" />
-        <DashboardCard icon={UserCheck} label="Total Team Members" value={stats.totalTeamMembers ?? "—"} accent="royal" />
-        <DashboardCard icon={Award} label="Achievements" value={stats.achievements} accent="royal" />
-        <DashboardCard icon={ImageIcon} label="Gallery Images" value={stats.galleryImages} accent="gold" />
-        <DashboardCard icon={ClipboardList} label="Total Registrations" value={stats.totalRegistrations} accent="emerald" />
-        <DashboardCard icon={MessageSquareWarning} label="Unread Messages" value={stats.unreadMessages} accent="red" />
-        <DashboardCard icon={MessageSquareWarning} label="Total Messages" value={stats.totalMessages} accent="royal" />
+        <DashboardCard icon={CalendarDays} label="Total Events" value={stats.totalEvents ?? 0} accent="royal" />
+        <DashboardCard icon={Activity} label="Active Events" value={stats.upcomingEvents ?? 0} accent="red" />
+        <DashboardCard icon={ClipboardList} label="Registrations" value={stats.totalRegistrations ?? 0} accent="gold" />
+        <DashboardCard icon={Users} label="People" value={(stats.totalFaculty ?? 0) + (stats.totalOfficeBearers ?? 0)} accent="emerald" />
+        <DashboardCard icon={CalendarClock} label="Published Events" value={stats.publishedEvents ?? 0} accent="emerald" />
+        <DashboardCard icon={Users} label="Faculty" value={stats.totalFaculty ?? 0} accent="emerald" />
+        <DashboardCard icon={UserCheck} label="Office Bearers" value={stats.totalOfficeBearers ?? 0} accent="royal" />
+        <DashboardCard icon={ImageIcon} label="Gallery Items" value={stats.totalGalleryItems ?? 0} accent="gold" />
+        <DashboardCard icon={MessageSquareWarning} label="Unread Messages" value={stats.unreadMessages ?? 0} accent="red" />
       </div>
 
-      {!registrations?.available && (
-        <div className="flex items-start gap-3 rounded-xl bg-gold-400/10 border border-gold-400/30 px-4 py-3 text-sm text-slate-300">
-          <Info className="h-4 w-4 mt-0.5 shrink-0 text-gold-300" />
-          <span>
-            Registration data is powered by Google Sheets via Apps Script, proxied through the Express backend. Make
-            sure <code className="rounded bg-ink-950/60 px-1.5 py-0.5 text-xs text-gold-200">backend/.env</code>'s{" "}
-            <code className="rounded bg-ink-950/60 px-1.5 py-0.5 text-xs text-gold-200">APPS_SCRIPT_URL</code> is set to
-            see live registration counts here.
-          </span>
-        </div>
-      )}
-
-      {registrations?.perEvent?.length > 0 && (
+      {registrations && registrations.length > 0 && (
         <div className="card p-6">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Registrations per Event</h3>
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Recent Registrations</h3>
           <div className="space-y-3">
-            {registrations.perEvent.map((e) => (
-              <div key={e.eventId} className="flex items-center justify-between border-b border-white/8 pb-3 last:border-0">
-                <span className="text-sm text-slate-300">{e.eventName}</span>
-                <span className="badge bg-royal-500/15 text-royal-400">{e.count}</span>
+            {registrations.map((e) => (
+              <div key={e.id} className="flex items-center justify-between border-b border-white/8 pb-3 last:border-0">
+                <span className="text-sm text-slate-300">{e.student_name} <span className="text-slate-500 text-xs ml-2">({e.events?.title})</span></span>
+                <span className="badge bg-royal-500/15 text-royal-400">
+                  {new Date(e.registered_at).toLocaleDateString()}
+                </span>
               </div>
             ))}
           </div>
@@ -73,3 +68,4 @@ export default function Dashboard() {
     </div>
   );
 }
+

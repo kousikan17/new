@@ -1,10 +1,6 @@
-// Express holds no session state and no admin secret of its own — Apps
-// Script's requireAdmin_() (signed against ADMIN_TOKEN_SECRET, which never
-// leaves the Apps Script environment) is the single source of truth for
-// whether a token is valid. This middleware only fails fast when a token is
-// missing entirely, saving a round trip for requests that could never
-// succeed; every present token is still re-verified server-side by Apps
-// Script on the actual action call.
+const jwt = require("jsonwebtoken");
+
+const JWT_SECRET = process.env.JWT_SECRET;
 
 function getToken(req) {
   const header = req.headers.authorization || "";
@@ -15,10 +11,42 @@ function getToken(req) {
 function requireToken(req, res, next) {
   const token = getToken(req);
   if (!token) {
-    return res.status(401).json({ success: false, message: "Not authorized. Please log in again." });
+    return res.status(401).json({ success: false, message: "Not authorized. Please log in." });
   }
-  req.adminToken = token;
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.admin = decoded; // { id, role, email }
+    next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: "Invalid or expired token." });
+  }
+}
+
+function optionalAuth(req, res, next) {
+  const token = getToken(req);
+  if (!token) {
+    req.admin = null;
+    return next();
+  }
+  
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.admin = decoded;
+  } catch (err) {
+    req.admin = null;
+  }
   next();
 }
 
-module.exports = { getToken, requireToken };
+function requireSuperAdmin(req, res, next) {
+  requireToken(req, res, () => {
+    if (req.admin && req.admin.role === 'SUPER_ADMIN') {
+      next();
+    } else {
+      res.status(403).json({ success: false, message: "Forbidden. Super Admin required." });
+    }
+  });
+}
+
+module.exports = { getToken, requireToken, requireSuperAdmin, optionalAuth };

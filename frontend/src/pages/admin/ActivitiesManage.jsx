@@ -34,7 +34,7 @@ export default function ActivitiesManage() {
     setError(null);
     adminApi
       .listActivities()
-      .then((res) => setActivities(res.data.activities))
+      .then((res) => setActivities(res.data.data))
       .catch(() => setError("Failed to load activities."))
       .finally(() => setLoading(false));
   };
@@ -220,3 +220,4 @@ export default function ActivitiesManage() {
     </div>
   );
 }
+

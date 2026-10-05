@@ -13,14 +13,32 @@ function authHeaders() {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-/**
- * The Express backend always mirrors Apps Script's own convention: HTTP 200
- * with a `{success: false, message}` body for logical failures, not a 4xx/5xx
- * status. We synthesize an axios-shaped error and throw it whenever `success`
- * is false — UNLESS the caller opted out via `throwOnFail: false` (used only
- * by event registration, whose UI branches on `res.data.success` itself to
- * show the specific already-registered message rather than a generic error).
- */
+function friendlyErrorMessage(message, status) {
+  const text = String(message || "");
+  if (/events_slug_key|duplicate key value|slug already exists/i.test(text)) {
+    return "That URL slug is already being used. Please choose a different slug.";
+  }
+  if (/err_connection_refused|network error|failed to fetch|fetch failed|econnrefused/i.test(text) || (!status && !text)) {
+    return "Unable to connect to the server. Please check your connection and try again.";
+  }
+  if (status >= 500 || /supabase|axioserror|internal server error/i.test(text)) {
+    return "Something went wrong while processing your request. Please try again.";
+  }
+  return text || "Request failed. Please try again.";
+}
+
+function normalizeApiError(err) {
+  if (err.response) {
+    err.response.data = {
+      ...err.response.data,
+      message: friendlyErrorMessage(err.response.data?.message, err.response.status),
+    };
+  } else {
+    err.response = { data: { message: friendlyErrorMessage(err.message) } };
+  }
+  return err;
+}
+
 function throwLikeAxios(data) {
   const err = new Error(data?.message || "Request failed.");
   err.response = { data };
@@ -29,29 +47,49 @@ function throwLikeAxios(data) {
 
 async function apiGet(path, { params, throwOnFail = true } = {}) {
   assertConfigured();
-  const res = await axios.get(`${API_URL}${path}`, { params, headers: authHeaders() });
-  if (res.data && res.data.success === false && throwOnFail) throwLikeAxios(res.data);
-  return { data: res.data };
+  try {
+    const res = await axios.get(`${API_URL}${path}`, { params, headers: authHeaders() });
+    if (res.data && res.data.success === false && throwOnFail) throwLikeAxios(res.data);
+    return { data: res.data };
+  } catch (err) {
+    normalizeApiError(err);
+    if (err.response && err.response.status === 401) {
+      window.dispatchEvent(new Event("auth-expired"));
+    }
+    throw err;
+  }
 }
 
 async function apiPost(path, payload, { method = "post", throwOnFail = true } = {}) {
   assertConfigured();
-  const res = await axios({ method, url: `${API_URL}${path}`, data: payload, headers: authHeaders() });
-  if (res.data && res.data.success === false) {
-    if (/not authorized|log in again/i.test(res.data.message || "")) {
-      localStorage.removeItem("ctug_admin_token");
-      localStorage.removeItem("ctug_admin_profile");
+  try {
+    const res = await axios({ method, url: `${API_URL}${path}`, data: payload, headers: authHeaders() });
+    if (res.data && res.data.success === false) {
+      if (/not authorized|log in/i.test(res.data.message || "")) {
+        localStorage.removeItem("ctug_admin_token");
+        localStorage.removeItem("ctug_admin_profile");
+      }
+      if (throwOnFail) throwLikeAxios(res.data);
     }
-    if (throwOnFail) throwLikeAxios(res.data);
+    return { data: res.data };
+  } catch (err) {
+    normalizeApiError(err);
+    if (err.response && (err.response.status === 401 || err.response.status === 403)) {
+      window.dispatchEvent(new Event("auth-expired"));
+    }
+    throw err;
   }
-  return { data: res.data };
 }
 
-// ---- Public endpoints (same response shape as before: res.data.events, res.data.event, ...) ----
 export const publicApi = {
+  getParentEvents: () => apiGet("/parent-events"),
+  getParentEvent: (slugOrId) => apiGet(`/parent-events/${encodeURIComponent(slugOrId)}`),
+  getEventCategories: () => apiGet("/event-categories"),
   getEvents: (category) => apiGet("/events", { params: category && category !== "All" ? { category } : {} }),
   getEventBySlug: (slug) => apiGet(`/events/${encodeURIComponent(slug)}`),
-  getTeam: () => apiGet("/team"),
+  registerEvent: (payload) => apiPost("/registrations", payload),
+  getFaculty: () => apiGet("/faculty"),
+  getOfficeBearers: () => apiGet("/office-bearers"),
   getActivities: (category) => apiGet("/activities", { params: category && category !== "All" ? { category } : {} }),
   getAchievements: () => apiGet("/achievements"),
   getGallery: (category) => apiGet("/gallery", { params: category && category !== "All" ? { category } : {} }),
@@ -59,27 +97,39 @@ export const publicApi = {
   submitContact: (payload) => apiPost("/contact", payload),
 };
 
-// ---- Admin auth ----
 export const authApi = {
   login: (email, password) => apiPost("/auth/login", { email, password }),
   me: () => apiGet("/auth/me"),
   createInitialAdmin: (payload) => apiPost("/auth/create-initial-admin", payload),
 };
 
-// ---- Admin resource CRUD ----
 export const adminApi = {
-  getDashboardStats: () => apiGet("/dashboard/stats"),
-  getRegistrationSummary: () => apiGet("/registrations/summary"),
+  getDashboardStats: () => apiGet("/dashboard"),
+  getRegistrations: () => apiGet("/registrations"),
+  updateRegistrationStatus: (id, status) => apiPost(`/registrations/${id}`, { status }, { method: "put" }),
+  syncRegistration: (id) => apiPost(`/registrations/${id}/sync`),
 
   listEvents: () => apiGet("/events"),
   createEvent: (payload) => apiPost("/events", payload),
   updateEvent: (id, payload) => apiPost(`/events/${id}`, payload, { method: "put" }),
   deleteEvent: (id) => apiPost(`/events/${id}`, null, { method: "delete" }),
+  duplicateEvent: (id) => apiPost(`/events/${id}/duplicate`),
+  generateEventSheet: (id) => apiPost(`/events/${id}/sheet`),
 
-  listTeam: () => apiGet("/team"),
-  createTeamMember: (payload) => apiPost("/team", payload),
-  updateTeamMember: (id, payload) => apiPost(`/team/${id}`, payload, { method: "put" }),
-  deleteTeamMember: (id) => apiPost(`/team/${id}`, null, { method: "delete" }),
+  listEventCategories: () => apiGet("/event-categories"),
+  createEventCategory: (payload) => apiPost("/event-categories", payload),
+  updateEventCategory: (id, payload) => apiPost(`/event-categories/${id}`, payload, { method: "put" }),
+  deleteEventCategory: (id) => apiPost(`/event-categories/${id}`, null, { method: "delete" }),
+
+  listFaculty: () => apiGet("/faculty"),
+  createFaculty: (payload) => apiPost("/faculty", payload),
+  updateFaculty: (id, payload) => apiPost(`/faculty/${id}`, payload, { method: "put" }),
+  deleteFaculty: (id) => apiPost(`/faculty/${id}`, null, { method: "delete" }),
+
+  listOfficeBearers: () => apiGet("/office-bearers"),
+  createOfficeBearer: (payload) => apiPost("/office-bearers", payload),
+  updateOfficeBearer: (id, payload) => apiPost(`/office-bearers/${id}`, payload, { method: "put" }),
+  deleteOfficeBearer: (id) => apiPost(`/office-bearers/${id}`, null, { method: "delete" }),
 
   listActivities: () => apiGet("/activities"),
   createActivity: (payload) => apiPost("/activities", payload),
@@ -100,7 +150,7 @@ export const adminApi = {
   updatePage: (id, payload) => apiPost(`/pages/${id}`, payload, { method: "put" }),
 
   getMessages: () => apiGet("/contact"),
-  markMessageRead: (id, isRead = true) => apiPost(`/contact/${id}/read`, { isRead }, { method: "put" }),
+  markMessageRead: (id, isRead = true) => apiPost(`/contact/${id}`, { status: isRead ? 'read' : 'unread' }, { method: "put" }),
   deleteMessage: (id) => apiPost(`/contact/${id}`, null, { method: "delete" }),
 
   uploadImage: (file, category, onProgress) => {
@@ -118,20 +168,77 @@ export const adminApi = {
       .then((res) => {
         if (res.data && res.data.success === false) throwLikeAxios(res.data);
         return { data: res.data };
+      })
+      .catch((err) => {
+        normalizeApiError(err);
+        throw err;
       });
   },
-  deleteImage: (fileId) => apiPost(`/uploads/${fileId}`, null, { method: "delete" }),
+  deleteImage: (fileId) => apiPost(`/uploads/delete`, { fileId }),
+  
+  // Teams
+  getTeams: () => apiGet("/registrations"), // using registrations to get all
+  deleteTeam: (id) => apiPost(`/teams/${id}`, null, { method: "delete" }),
+  getTeamMembers: (teamId) => apiGet(`/teams/${teamId}/members`),
+  addTeamMember: (teamId, payload) => apiPost(`/teams/${teamId}/members`, payload),
+  removeTeamMember: (teamId, memberId) => apiPost(`/teams/${teamId}/members/${memberId}`, null, { method: "delete" }),
+  changeTeamLeader: (teamId, memberId) => apiPost(`/teams/${teamId}/leader/${memberId}`, null, { method: "put" }),
 };
 
-// ---- Event registration (unchanged flow: React -> Express -> Apps Script -> Registrations sheet) ----
-// throwOnFail: false — EventRegister.jsx branches on res.data.success itself
-// so it can show the specific "already registered" message.
 export const registrationApi = {
   register: (payload) => apiPost("/registrations", payload, { throwOnFail: false }),
 };
 
-// Images are plain URLs (now backed by Google Drive via the upload flow, or
-// still a pasted external URL) — nothing to resolve against this frontend.
 export function resolveImageUrl(url) {
   return url || null;
 }
+
+// Standalone exports for Parent Events
+export const getParentEvents = async () => {
+  try {
+    const { data } = await apiGet('/parent-events');
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
+};
+export const getParentEvent = async (idOrSlug) => {
+  try {
+    const { data } = await apiGet(`/parent-events/${idOrSlug}`);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
+};
+export const createParentEvent = async (payload) => {
+  try {
+    const { data } = await apiPost('/parent-events', payload);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
+};
+export const updateParentEvent = async (id, payload) => {
+  try {
+    const { data } = await apiPost(`/parent-events/${id}`, payload, { method: 'put' });
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
+};
+export const deleteParentEvent = async (id) => {
+  try {
+    const { data } = await apiPost(`/parent-events/${id}`, null, { method: 'delete' });
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
+};
+export const uploadImage = async (file, category) => {
+  try {
+    const { data } = await adminApi.uploadImage(file, category);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
+};

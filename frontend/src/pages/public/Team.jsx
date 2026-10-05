@@ -1,77 +1,115 @@
 import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
+import { motion } from "framer-motion";
 import TeamCard from "../../components/public/TeamCard";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
 import EmptyState from "../../components/public/EmptyState";
-import SectionTitle from "../../components/public/SectionTitle";
 import SEO from "../../components/public/SEO";
 import { publicApi } from "../../services/api";
 
 export default function Team() {
-  const [team, setTeam] = useState([]);
+  const [faculty, setFaculty] = useState([]);
+  const [officeBearers, setOfficeBearers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const load = () => {
     setLoading(true);
     setError(null);
-    publicApi
-      .getTeam()
-      .then((res) => setTeam(res.data.team))
+    Promise.all([publicApi.getFaculty(), publicApi.getOfficeBearers()])
+      .then(([facRes, stuRes]) => {
+        setFaculty(facRes.data.data || []);
+        setOfficeBearers(stuRes.data.data || []);
+      })
       .catch(() => setError("We couldn't load the team right now."))
       .finally(() => setLoading(false));
   };
 
   useEffect(load, []);
 
-  const facultyAndLeads = team.filter((m) => ["Faculty Coordinator", "President", "Vice President", "Secretary", "Joint Secretary"].includes(m.position));
-  const others = team.filter((m) => !facultyAndLeads.includes(m));
+  const leadership = officeBearers.filter(s => s.leadership_status || ['President', 'Vice President', 'Secretary', 'Joint Secretary'].includes(s.position_title));
+  const members = officeBearers.filter(s => !leadership.includes(s));
 
   return (
     <>
-      <SEO title="Team" description="Meet the students and faculty behind CTUG Association." />
+      <SEO title="Team" description="Meet the officeBearers and faculty behind CTUG Association." />
 
-      <section className="relative overflow-hidden bg-ink-950 py-16 text-center border-b border-white/8">
-        <div className="pointer-events-none absolute inset-0 bg-grid-overlay bg-[size:36px_36px] opacity-30" />
-        <div className="container-page relative">
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-50">Our Team</h1>
-          <p className="mx-auto mt-4 max-w-xl text-slate-400">The students and faculty who run CTUG Association.</p>
+      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+        <div className="container-page relative z-10 flex flex-col items-center">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="font-display text-[14vw] sm:text-[12vw] lg:text-[10vw] font-bold text-spider-white uppercase leading-[0.85] tracking-tighter"
+          >
+            OUR <br />
+            <span className="text-spider-red">TEAM</span>
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mt-10 max-w-xl text-lg text-spider-muted font-body uppercase tracking-widest font-semibold"
+          >
+            The people who run CTUG Association
+          </motion.p>
         </div>
       </section>
 
-      <section className="container-page py-16">
+      <section className="container-page py-20 lg:py-32">
         {loading ? (
           <Loader label="Loading team..." />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
-        ) : team.length === 0 ? (
+        ) : (faculty.length === 0 && officeBearers.length === 0) ? (
           <EmptyState icon={Users} title="No team members yet" message="Check back soon for team member profiles." />
         ) : (
-          <>
-            {facultyAndLeads.length > 0 && (
-              <div className="mb-16">
-                <SectionTitle eyebrow="Leadership" title="Core Team" align="left" />
-                <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  {facultyAndLeads.map((m, i) => (
-                    <TeamCard key={m.id} member={m} index={i} />
-                  ))}
-                </div>
-              </div>
-            )}
-            {others.length > 0 && (
+          <div className="flex flex-col gap-32">
+            {faculty.length > 0 && (
               <div>
-                <SectionTitle eyebrow="The rest of the crew" title="Team Members" align="left" />
-                <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  {others.map((m, i) => (
+                <div className="mb-12 border-b border-spider-blue/20 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                  <h2 className="font-display text-5xl sm:text-6xl uppercase tracking-tighter text-spider-white">Faculty <span className="text-spider-blue-bright">Advisors</span></h2>
+                  <p className="text-spider-muted uppercase tracking-widest text-sm font-bold">Guidance & Support</p>
+                </div>
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {faculty.map((m, i) => (
                     <TeamCard key={m.id} member={m} index={i} />
                   ))}
                 </div>
               </div>
             )}
-          </>
+            
+            {leadership.length > 0 && (
+              <div>
+                <div className="mb-12 border-b border-spider-blue/20 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                  <h2 className="font-display text-5xl sm:text-6xl uppercase tracking-tighter text-spider-white">Student <span className="text-spider-blue-bright">Leadership</span></h2>
+                  <p className="text-spider-muted uppercase tracking-widest text-sm font-bold">Executive Board</p>
+                </div>
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {leadership.map((m, i) => (
+                    <TeamCard key={m.id} member={m} index={i} />
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {members.length > 0 && (
+              <div>
+                <div className="mb-12 border-b border-spider-blue/20 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                  <h2 className="font-display text-5xl sm:text-6xl uppercase tracking-tighter text-spider-white">Association <span className="text-spider-blue-bright">Members</span></h2>
+                  <p className="text-spider-muted uppercase tracking-widest text-sm font-bold">The Core Team</p>
+                </div>
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {members.map((m, i) => (
+                    <TeamCard key={m.id} member={m} index={i} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </section>
     </>
   );
 }
+

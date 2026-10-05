@@ -21,21 +21,21 @@ export default function StatCounter({ value, label, icon: Icon, index = 0 }) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="card flex flex-col items-center gap-2 p-6 text-center hover:border-electric-500/30"
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      className="bg-spider-navy rounded-2xl flex flex-col items-center gap-4 p-8 sm:p-10 text-center border border-spider-blue/30 shadow-[0_0_20px_rgba(0,87,184,0.1)] hover:shadow-[0_0_30px_rgba(0,168,255,0.3)] hover:border-spider-blue-bright transition-all"
     >
       {Icon && (
-        <span className="mb-1 flex h-11 w-11 items-center justify-center rounded-xl bg-electric-500/15 text-electric-300">
-          <Icon className="h-5 w-5" />
+        <span className="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-spider-blue/10 text-spider-blue-bright border border-spider-blue/30 shadow-[0_0_15px_rgba(0,168,255,0.3)]">
+          <Icon className="h-6 w-6" />
         </span>
       )}
-      <span className="font-display text-4xl sm:text-5xl font-bold text-slate-50">
+      <span className="font-display text-5xl sm:text-6xl font-bold uppercase tracking-tighter text-spider-white">
         {display}
         {suffix}
       </span>
-      <span className="text-sm font-medium text-slate-400">{label}</span>
+      <span className="text-sm font-semibold uppercase tracking-widest text-spider-muted">{label}</span>
     </motion.div>
   );
 }

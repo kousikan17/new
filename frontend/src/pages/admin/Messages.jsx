@@ -22,7 +22,7 @@ export default function Messages() {
     setError(null);
     adminApi
       .getMessages()
-      .then((res) => setMessages(res.data.messages))
+      .then((res) => setMessages(res.data.data))
       .catch(() => setError("Failed to load messages."))
       .finally(() => setLoading(false));
   };
@@ -135,3 +135,4 @@ export default function Messages() {
     </div>
   );
 }
+

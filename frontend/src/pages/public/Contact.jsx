@@ -16,7 +16,11 @@ export default function Contact() {
   useEffect(() => {
     publicApi
       .getPages()
-      .then((res) => setContent(res.data.pages?.contact || null))
+      .then((res) => {
+        const pages = res.data.data || [];
+        const contactPage = pages.find(p => p.slug === 'contact');
+        setContent(contactPage?.content || null);
+      })
       .catch(() => setContent(null));
   }, []);
 
@@ -44,54 +48,59 @@ export default function Contact() {
     <>
       <SEO title="Contact" description="Get in touch with CTUG Association — reach out with questions, collaboration ideas, or feedback." />
 
-      <section className="relative overflow-hidden bg-ink-950 py-16 text-center border-b border-white/8">
-        <div className="pointer-events-none absolute inset-0 bg-grid-overlay bg-[size:36px_36px] opacity-30" />
-        <div className="container-page relative">
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-50">{content?.title || "Contact Us"}</h1>
-          <p className="mx-auto mt-4 max-w-xl text-slate-400">
-            {content?.description || "Questions, collaboration ideas, or feedback — we'd love to hear from you."}
-          </p>
+      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+        <div className="container-page relative z-10 flex flex-col items-center">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="font-display text-[12vw] sm:text-[10vw] lg:text-[8vw] font-bold text-spider-white uppercase leading-none tracking-tighter drop-shadow-[0_0_15px_rgba(0,168,255,0.5)]"
+          >
+            {content?.title || "CONTACT US"}
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mt-8 max-w-xl text-lg text-spider-muted font-body uppercase tracking-widest font-semibold"
+          >
+            {content?.description || "Questions, collaboration ideas, or feedback"}
+          </motion.p>
         </div>
       </section>
 
-      <section className="container-page py-16">
-        <div className="grid gap-10 lg:grid-cols-5">
-          <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="lg:col-span-2 space-y-6">
-            <div className="card p-6 hover:border-electric-500/30">
-              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Get in Touch</h3>
-              <ul className="space-y-4 text-sm">
-                <li className="flex items-start gap-3">
-                  <MapPin className="h-4 w-4 mt-0.5 text-royal-400 shrink-0" />
-                  <span className="text-navy-700">
+      <section className="container-page py-16 lg:py-24">
+        <div className="grid gap-12 lg:grid-cols-5">
+          <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="lg:col-span-2 space-y-8">
+            <div className="bg-spider-navy p-8 sm:p-10 border border-spider-blue/30 shadow-[0_0_20px_rgba(0,87,184,0.1)] rounded-2xl h-full">
+              <h3 className="mb-8 font-display text-2xl font-bold uppercase tracking-tight text-spider-white">Get in Touch</h3>
+              <ul className="space-y-6 text-spider-muted font-body">
+                <li className="flex items-start gap-4">
+                  <MapPin className="h-5 w-5 mt-1 text-spider-red shrink-0" />
+                  <span className="leading-relaxed">
                     Department of Computer Science, CTUG Institute of Technology, Campus Road, City — 400001
                   </span>
                 </li>
-                <li className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-royal-400 shrink-0" />
-                  <a href="mailto:association@ctugassociation.org" className="text-navy-700 hover:text-royal-400">
+                <li className="flex items-center gap-4">
+                  <Mail className="h-5 w-5 text-spider-red shrink-0" />
+                  <a href="mailto:association@ctugassociation.org" className="hover:text-spider-blue-bright transition-colors">
                     association@ctugassociation.org
                   </a>
                 </li>
-                <li className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-royal-400 shrink-0" />
-                  <a href="tel:+910000000000" className="text-navy-700 hover:text-royal-400">
+                <li className="flex items-center gap-4">
+                  <Phone className="h-5 w-5 text-spider-red shrink-0" />
+                  <a href="tel:+910000000000" className="hover:text-spider-blue-bright transition-colors">
                     +91 00000 00000
                   </a>
                 </li>
               </ul>
-              <div className="mt-6 flex gap-3">
+              
+              <div className="mt-12 flex gap-4">
                 {[Linkedin, Instagram, Github, Twitter].map((Icon, i) => (
-                  <a key={i} href="#" aria-label="Social link" className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-50 text-navy-500 hover:bg-royal-500 hover:text-white transition-colors">
-                    <Icon className="h-4 w-4" />
+                  <a key={i} href="#" aria-label="Social link" className="flex h-12 w-12 items-center justify-center rounded-full bg-spider-blue/10 text-spider-white border border-spider-blue/30 hover:bg-spider-blue hover:shadow-[0_0_15px_rgba(0,168,255,0.4)] transition-all">
+                    <Icon className="h-5 w-5" />
                   </a>
                 ))}
               </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-2xl border border-white/8 h-56 bg-white/[0.02] flex flex-col items-center justify-center gap-2 text-slate-500 text-sm">
-              <div className="pointer-events-none absolute inset-0 bg-grid-overlay bg-[size:24px_24px] opacity-40" />
-              <Map className="relative h-6 w-6 text-electric-400" />
-              <span className="relative">Campus map placeholder</span>
             </div>
           </motion.div>
 
@@ -100,9 +109,11 @@ export default function Contact() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             onSubmit={handleSubmit}
-            className="card lg:col-span-3 space-y-5 p-6 sm:p-8"
+            className="bg-spider-navy lg:col-span-3 space-y-6 p-8 sm:p-12 border border-spider-blue/30 shadow-[0_0_30px_rgba(0,87,184,0.15)] rounded-2xl"
           >
-            <div className="grid gap-5 sm:grid-cols-2">
+            <h3 className="mb-8 font-display text-2xl font-bold uppercase tracking-tight text-spider-white">Send a Message</h3>
+            
+            <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="name">Name</label>
                 <input id="name" name="name" value={form.name} onChange={handleChange} className="input" placeholder="Your name" required />
@@ -113,7 +124,7 @@ export default function Contact() {
               </div>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="phone">Phone (optional)</label>
                 <input id="phone" name="phone" value={form.phone} onChange={handleChange} className="input" placeholder="9876543210" />
@@ -126,17 +137,17 @@ export default function Contact() {
 
             <div>
               <label className="label" htmlFor="message">Message</label>
-              <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={5} className="input resize-none" placeholder="Write your message..." required />
+              <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={6} className="input resize-none" placeholder="Write your message..." required />
             </div>
 
-            <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
+            <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto mt-4">
               {submitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Sending...
+                  <Loader2 className="h-5 w-5 animate-spin mr-2" /> Sending...
                 </>
               ) : (
                 <>
-                  Send Message <Send className="h-4 w-4" />
+                  Send Message <Send className="h-5 w-5 ml-2" />
                 </>
               )}
             </button>
