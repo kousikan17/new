@@ -18,32 +18,44 @@ export default function ParentEventSection({ pe }) {
   const children = event?.children || [];
 
   return (
-    <section 
-      id={`parent-event-${pe.slug}`} 
-      className="parent-event-section container-page scroll-mt-[180px] py-4 sm:py-5"
+    <section
+      id={`parent-event-${pe.slug}`}
+      className="parent-event-section container-page scroll-mt-[160px] py-4 sm:py-5"
     >
-      <div className="mx-auto overflow-hidden rounded-2xl border bg-spider-navy/90 transition-all duration-300 border-spider-blue/20 hover:-translate-y-1 hover:border-spider-blue-bright/60 hover:shadow-[0_0_28px_rgba(0,168,255,0.16)]">
+      <div className="nexus-card mx-auto overflow-hidden">
         <Link
           to={`/events/${pe.slug}`}
-          className="group flex min-h-[170px] w-full items-center gap-5 p-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-spider-blue-bright sm:min-h-[190px] sm:gap-8 sm:p-8"
+          className="group flex min-h-[160px] w-full items-center gap-5 p-5 text-left sm:min-h-[180px] sm:gap-8 sm:p-8"
         >
           {pe.image && (
-            <div className="hidden h-28 w-36 shrink-0 overflow-hidden rounded-xl border border-spider-blue/20 sm:block">
-              <img src={resolveImageUrl(pe.image)} alt="" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />
+            <div className="hidden h-28 w-36 shrink-0 overflow-hidden rounded-xl border border-[#5C49C6]/35 sm:block">
+              <img
+                src={resolveImageUrl(pe.image)}
+                alt={pe.title}
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-spider-blue-bright">Event section</p>
-            <h2 className="font-display text-3xl uppercase tracking-tight text-spider-white transition-colors group-hover:text-spider-red sm:text-4xl">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+              Flagship Series
+            </p>
+            <h2 className="font-display text-2xl font-bold text-[#F8FAFC] transition-colors group-hover:text-[#22D3EE] sm:text-3xl">
               {pe.title}
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-spider-muted sm:text-base">Explore events from this CTUG section.</p>
-            <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-spider-muted">
-              <CalendarDays className="h-4 w-4 text-spider-blue-bright" aria-hidden="true" />
-              {loading ? "Loading events" : `${children.length} ${children.length === 1 ? "Event" : "Events"}`}
+            <p className="mt-2 max-w-xl text-sm text-[#A1A1B5] sm:text-base">
+              Explore all events and activities inside {pe.title}.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1A1B5]">
+              <CalendarDays className="h-4 w-4 text-[#22D3EE]" aria-hidden="true" />
+              {loading ? "Loading events..." : `${children.length} ${children.length === 1 ? "Event" : "Events"}`}
             </span>
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-spider-blue/20 text-spider-blue-bright transition-all group-hover:border-spider-blue-bright group-hover:bg-spider-blue/15" aria-hidden="true">
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/60 text-[#22D3EE] transition-all group-hover:border-[#22D3EE] group-hover:bg-[#453AA4]"
+            aria-hidden="true"
+          >
             <ArrowRight className="h-5 w-5" />
           </span>
         </Link>

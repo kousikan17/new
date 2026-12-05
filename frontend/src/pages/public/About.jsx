@@ -1,90 +1,144 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Lightbulb, HandshakeIcon, Target, Eye, Compass, CheckCircle2, Sparkles, Users, Code2, Trophy, Award } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Lightbulb,
+  Handshake,
+  Target,
+  Eye,
+  Compass,
+  CheckCircle2,
+  Sparkles,
+  Users,
+  Code2,
+  Trophy,
+  Award,
+  ArrowRight,
+} from "lucide-react";
 import SectionTitle from "../../components/public/SectionTitle";
-import StatCounter from "../../components/public/StatCounter";
+import TeamCard from "../../components/public/TeamCard";
+import Button from "../../components/public/Button";
 import SEO from "../../components/public/SEO";
+import { AmbientGlow, CosmicGrid, HudCorner } from "../../components/public/CosmicBackdrop";
 import { publicApi } from "../../services/api";
 
-const cards = [
-  { icon: Lightbulb, title: "Innovation", desc: "We push students to experiment, prototype, and build original solutions rather than just consume theory." },
-  { icon: HandshakeIcon, title: "Collaboration", desc: "Every event is designed around teamwork — across years, departments and skill levels." },
-  { icon: Target, title: "Excellence", desc: "From event execution to competition performance, we hold ourselves to a high standard." },
+const CORE_VALUES = [
+  {
+    icon: Lightbulb,
+    title: "Innovation",
+    desc: "We push students to experiment, prototype, and build original solutions rather than just consume theory.",
+    accent: "text-[#22D3EE] border-[#22D3EE]/35 bg-[#22D3EE]/10",
+  },
+  {
+    icon: Handshake,
+    title: "Collaboration",
+    desc: "Every event is designed around teamwork — across years, departments, and technical disciplines.",
+    accent: "text-[#5C49C6] border-[#5C49C6]/45 bg-[#5C49C6]/15",
+  },
+  {
+    icon: Target,
+    title: "Technical Excellence",
+    desc: "From workshop depth to competition readiness, we hold our programs to a high engineering standard.",
+    accent: "text-[#F43F75] border-[#F43F75]/40 bg-[#F43F75]/15",
+  },
 ];
 
-const objectives = [
+const OBJECTIVES = [
   "Provide hands-on technical training beyond the classroom syllabus.",
-  "Create a pipeline of workshops, hackathons and contests throughout the year.",
-  "Connect students with industry professionals and real-world practice.",
+  "Create a year-round pipeline of workshops, hackathons, and coding contests.",
+  "Connect students with industry engineers and real-world software practices.",
   "Recognize and support student-led technical projects and research.",
 ];
 
-const roadmap = [
-  { icon: Sparkles, title: "Orientation", desc: "Welcoming new members and introducing the association's activities." },
-  { icon: Users, title: "Workshops", desc: "Hands-on sessions building core technical skills." },
-  { icon: Code2, title: "Hackathons & Contests", desc: "Applying skills under real time pressure and competition." },
-  { icon: Trophy, title: "Competitions", desc: "Representing the association at inter-college events." },
-  { icon: Award, title: "Recognition", desc: "Celebrating achievements and closing out the year." },
+const ROADMAP = [
+  { icon: Sparkles, title: "Orientation", desc: "Welcoming new members and introducing CTUG's engineering tracks." },
+  { icon: Users, title: "Workshops", desc: "Hands-on labs building practical full-stack, AI, and systems skills." },
+  { icon: Code2, title: "Hackathons", desc: "Rapid prototyping sprints and problem-solving under real constraints." },
+  { icon: Trophy, title: "Competitions", desc: "Representing CTUG across inter-collegiate technical arenas." },
+  { icon: Award, title: "Recognition", desc: "Celebrating student builders, winners, and community impact." },
 ];
 
-const DEFAULT_TITLE = "Who We Are";
 const DEFAULT_DESCRIPTION =
-  "CTUG Association is the official student-run technical association of the Department of Computer Science " +
-  "at CTUG Institute of Technology, dedicated to building a strong culture of hands-on learning and " +
-  "technical leadership.";
+  "CTUG Association is the official student-run technical association of the Department of Computer Science at CTUG Institute of Technology, dedicated to building a thriving culture of hands-on engineering, creativity, and leadership.";
 
 export default function About() {
-  const [content, setContent] = useState(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [pageContent, setPageContent] = useState(null);
+  const [faculty, setFaculty] = useState([]);
+  const [leadership, setLeadership] = useState([]);
 
   useEffect(() => {
-    publicApi
-      .getPages()
-      .then((res) => {
-        const pages = res.data.data || [];
-        const aboutPage = pages.find(p => p.slug === 'about');
-        setContent(aboutPage?.content || null);
-      })
-      .catch(() => setContent(null));
+    Promise.allSettled([
+      publicApi.getPages(),
+      publicApi.getFaculty(),
+      publicApi.getOfficeBearers(),
+    ]).then(([pagesRes, facRes, obRes]) => {
+      if (pagesRes.status === "fulfilled") {
+        const pages = pagesRes.value?.data?.data || [];
+        setPageContent(pages.find((p) => p.slug === "about") || null);
+      }
+      if (facRes.status === "fulfilled") {
+        setFaculty((facRes.value?.data?.data || []).slice(0, 4));
+      }
+      if (obRes.status === "fulfilled") {
+        setLeadership((obRes.value?.data?.data || []).slice(0, 4));
+      }
+    });
   }, []);
+
+  const leadersPreview = [...faculty, ...leadership].slice(0, 4);
 
   return (
     <>
-      <SEO title="About" description="Learn about CTUG Association's mission, vision, and the values that drive our work at CTUG Institute of Technology." />
+      <SEO
+        title="About"
+        description="Learn about CTUG Association's mission, vision, core values, and leadership at CTUG Institute of Technology."
+      />
 
-      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+      {/* Cinematic Intro */}
+      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient py-20 lg:py-28 text-center">
+        <CosmicGrid />
+        <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
+        <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
+
         <div className="container-page relative z-10 flex flex-col items-center">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+            <Compass className="h-3.5 w-3.5" /> About CTUG Association
+          </span>
+          <motion.h1
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-[14vw] sm:text-[12vw] lg:text-[10vw] font-bold text-spider-white uppercase leading-[0.85] tracking-tighter drop-shadow-[0_0_15px_rgba(0,168,255,0.4)]"
+            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl lg:text-7xl"
           >
-            WHO <br />
-            <span className="text-spider-blue-bright">WE ARE</span>
+            {pageContent?.heading || "Who We Are"}
           </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mt-12 max-w-2xl text-xl text-spider-muted font-body leading-relaxed"
+            transition={{ delay: 0.06 }}
+            className="mt-6 max-w-2xl text-base leading-relaxed text-[#A1A1B5] sm:text-lg"
           >
-            {content?.description || DEFAULT_DESCRIPTION}
+            {pageContent?.description || DEFAULT_DESCRIPTION}
           </motion.p>
         </div>
       </section>
 
-      {/* Vision / Mission */}
-      <section className="container-page py-20 lg:py-32">
+      {/* Vision, Mission & Objectives */}
+      <section className="container-page py-20 lg:py-24">
         <div className="grid gap-6 lg:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="bg-spider-navy rounded-3xl p-10 lg:p-14 border border-spider-blue/30 shadow-[0_0_30px_rgba(0,87,184,0.15)] flex flex-col justify-center"
+            className="nexus-card relative overflow-hidden p-8 sm:p-10"
           >
-            <h3 className="font-display text-5xl uppercase tracking-tighter mb-6 text-spider-white">Our Vision</h3>
-            <p className="text-xl leading-relaxed text-spider-muted font-body">
-              To be the launchpad where every student discovers their potential as an engineer, innovator, and
-              leader — equipped to solve real problems with technology.
+            <HudCorner className="top-0 right-0 text-[#22D3EE]" />
+            <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#22D3EE]/35 bg-[#22D3EE]/10 text-[#22D3EE]">
+              <Eye className="h-6 w-6" />
+            </span>
+            <h2 className="font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">Our Vision</h2>
+            <p className="mt-4 text-base leading-relaxed text-[#A1A1B5] sm:text-lg">
+              To be the launchpad where every student discovers their potential as an engineer, innovator, and leader —
+              equipped to solve meaningful problems with technology.
             </p>
           </motion.div>
 
@@ -92,13 +146,17 @@ export default function About() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="bg-spider-blue/10 rounded-3xl p-10 lg:p-14 border border-spider-blue/30 shadow-[0_0_30px_rgba(0,168,255,0.1)] flex flex-col justify-center relative overflow-hidden"
+            transition={{ delay: 0.08 }}
+            className="nexus-card relative overflow-hidden p-8 sm:p-10"
           >
-            <h3 className="font-display text-5xl uppercase tracking-tighter mb-6 text-spider-white">Our Mission</h3>
-            <p className="text-xl leading-relaxed text-spider-muted font-body relative z-10">
-              To organize high-quality workshops, competitions, and industry interactions that build practical
-              skills and connect students with real-world opportunities.
+            <HudCorner className="top-0 right-0 text-[#5C49C6]" />
+            <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#F43F75]/40 bg-[#F43F75]/15 text-[#F43F75]">
+              <Target className="h-6 w-6" />
+            </span>
+            <h2 className="font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">Our Mission</h2>
+            <p className="mt-4 text-base leading-relaxed text-[#A1A1B5] sm:text-lg">
+              To organize high-impact workshops, hackathons, and industry collaborations that build practical skills and
+              connect students with real-world engineering opportunities.
             </p>
           </motion.div>
         </div>
@@ -108,42 +166,107 @@ export default function About() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ delay: 0.15 }}
-          className="bg-[#050505] rounded-3xl p-10 lg:p-14 border border-spider-blue/20 mt-6 shadow-[0_0_20px_rgba(0,87,184,0.1)]"
+          transition={{ delay: 0.12 }}
+          className="nexus-card mt-6 p-8 sm:p-10"
         >
-          <h3 className="font-display text-4xl uppercase tracking-tighter mb-10 text-spider-white">Our Objectives</h3>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {objectives.map((o) => (
-              <div key={o} className="flex items-start gap-4 p-5 border border-spider-blue/20 rounded-2xl bg-spider-navy">
-                <CheckCircle2 className="h-8 w-8 shrink-0 text-spider-red" />
-                <p className="text-lg text-spider-muted leading-relaxed font-body">{o}</p>
+          <h3 className="font-display text-2xl font-bold text-[#F8FAFC] sm:text-3xl mb-6">Strategic Objectives</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {OBJECTIVES.map((o) => (
+              <div
+                key={o}
+                className="flex items-start gap-3.5 rounded-2xl border border-[#5C49C6]/30 bg-[#0B0930]/60 p-5"
+              >
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#22D3EE]" />
+                <p className="text-sm sm:text-base leading-relaxed text-[#A1A1B5]">{o}</p>
               </div>
             ))}
           </div>
         </motion.div>
       </section>
 
-      {/* Core values */}
-      <section className="bg-spider-navy py-24 lg:py-32 border-t border-spider-blue/20 shadow-[0_0_50px_rgba(0,168,255,0.1)_inset]">
+      {/* Core Values */}
+      <section className="relative border-y border-[#5C49C6]/25 bg-[#1A1A64]/20 py-20 lg:py-24">
         <div className="container-page relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-6xl lg:text-7xl uppercase tracking-tighter text-spider-white mb-6 drop-shadow-[0_0_10px_rgba(0,168,255,0.3)]">Our Core Values</h2>
-            <p className="text-xl text-spider-muted max-w-2xl mx-auto">The principles behind every event we run and every decision we make.</p>
-          </div>
-          
-          <div className="grid gap-6 sm:grid-cols-3">
-            {cards.map((c, i) => (
-              <motion.div key={c.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-[#050505] border border-spider-blue/30 rounded-3xl text-center p-10 shadow-[0_0_20px_rgba(0,87,184,0.15)] hover:shadow-[0_0_30px_rgba(0,168,255,0.3)] hover:border-spider-blue-bright transition-all duration-300">
-                <span className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-spider-blue/10 text-spider-blue-bright border border-spider-blue/30 shadow-[0_0_15px_rgba(0,168,255,0.3)]">
-                  <c.icon className="h-10 w-10" />
+          <SectionTitle
+            eyebrow="Principles"
+            title="Our Core Values"
+            subtitle="The engineering and community values behind every program we run."
+          />
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-3">
+            {CORE_VALUES.map((c, i) => (
+              <motion.div
+                key={c.title}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className="nexus-card flex flex-col items-center p-8 text-center"
+              >
+                <span className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border ${c.accent}`}>
+                  <c.icon className="h-8 w-8" />
                 </span>
-                <h3 className="font-display text-3xl uppercase tracking-tighter text-spider-white mb-4">{c.title}</h3>
-                <p className="text-lg text-spider-muted">{c.desc}</p>
+                <h3 className="font-display text-2xl font-bold text-[#F8FAFC]">{c.title}</h3>
+                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#A1A1B5]">{c.desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Annual Roadmap */}
+      <section className="container-page py-20 lg:py-24">
+        <SectionTitle
+          eyebrow="Academic Cycle"
+          title="How Our Year Unfolds"
+          subtitle="A continuous journey from onboarding to technical mastery and recognition."
+        />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          {ROADMAP.map((step, i) => (
+            <motion.div
+              key={step.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.06 }}
+              className="nexus-card flex flex-col p-6"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C49C6]/45 bg-[#2C2A89]/55 text-[#22D3EE]">
+                  <step.icon className="h-5 w-5" />
+                </span>
+                <span className="font-display text-xs font-bold text-[#5C49C6]">0{i + 1}</span>
+              </div>
+              <h3 className="font-display text-lg font-bold text-[#F8FAFC]">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#A1A1B5]">{step.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Faculty & Leadership Preview */}
+      {leadersPreview.length > 0 && (
+        <section className="border-t border-[#5C49C6]/25 py-20 lg:py-24">
+          <div className="container-page">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <SectionTitle
+                align="left"
+                eyebrow="Leadership"
+                title="Faculty & Office Bearers"
+                subtitle="The mentors and student leaders guiding CTUG Association."
+              />
+              <Button to="/team" variant="outline" className="w-fit shrink-0">
+                Full Team Directory <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {leadersPreview.map((m, i) => (
+                <TeamCard key={m.id} member={m} index={i} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

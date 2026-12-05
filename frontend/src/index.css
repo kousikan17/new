@@ -4,57 +4,98 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
   overflow-x: hidden;
 }
 
 @layer base {
   body {
-    @apply font-body text-spider-white antialiased;
-    background-color: var(--spider-navy, #07111F);
+    @apply font-body antialiased;
+    color: #F8FAFC;
+    background-color: #0B0930;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight text-white uppercase italic;
+    @apply font-display tracking-tight;
+    color: #F8FAFC;
   }
 }
 
 ::selection {
-  background-color: rgba(225, 6, 0, 0.6);
-  color: #FFFFFF;
+  background-color: rgba(34, 211, 238, 0.32);
+  color: #F8FAFC;
+}
+
+/* Native <dialog> modal scroll-lock & backdrop styling */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(11, 9, 48, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+dialog.admin-modal::backdrop {
+  background: rgba(2, 4, 10, 0.84);
+  backdrop-filter: blur(6px);
 }
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-[1440px] px-6 md:px-12 lg:px-20;
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20;
   }
 
   /* Base button */
   .btn {
-    @apply inline-flex items-center justify-center gap-3 rounded-full px-8 py-3.5 text-sm tracking-wide font-medium uppercase transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm tracking-wide font-semibold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0930] disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-primary {
-    @apply btn bg-spider-red text-spider-white hover:bg-spider-red-dark focus-visible:ring-spider-red border border-spider-red-dark;
-    box-shadow: 0 8px 22px rgba(225,6,0,.25);
+    @apply btn text-[#F8FAFC];
+    background: linear-gradient(135deg, #F43F75 0%, #5C49C6 100%);
+    border: 1px solid rgba(244, 63, 117, 0.45);
+    box-shadow: 0 8px 26px -4px rgba(244, 63, 117, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px -4px rgba(244, 63, 117, 0.55), 0 0 20px rgba(34, 211, 238, 0.25);
   }
 
   .btn-gold {
-    @apply btn bg-spider-blue text-spider-white hover:bg-spider-blue-bright focus-visible:ring-spider-blue-bright border border-spider-blue-bright;
+    @apply btn text-[#F8FAFC];
+    background: linear-gradient(135deg, #5C49C6 0%, #453AA4 100%);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    box-shadow: 0 8px 24px -4px rgba(92, 73, 198, 0.45);
   }
 
-  /* Thin outlined pills */
-  .btn-outline {
-    @apply btn text-spider-blue-bright hover:bg-spider-blue hover:text-spider-white focus-visible:ring-spider-blue-bright;
-    border: 1px solid rgba(0, 168, 255, 0.4);
-    background: rgba(7,17,31,.72);
+  .btn-gold:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: rgba(34, 211, 238, 0.7);
+    box-shadow: 0 12px 28px -4px rgba(34, 211, 238, 0.3);
   }
-  .btn-outline:hover {
-    border-color: rgba(0, 168, 255, 0.8);
+
+  .btn-outline {
+    @apply btn text-[#F8FAFC];
+    border: 1px solid rgba(92, 73, 198, 0.5);
+    background: rgba(26, 26, 100, 0.45);
+    backdrop-filter: blur(12px);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #22D3EE;
+    color: #22D3EE;
+    background: rgba(44, 42, 137, 0.65);
+    box-shadow: 0 0 22px rgba(34, 211, 238, 0.22);
   }
 
   .btn-outline-light {
-    @apply btn text-spider-white border border-spider-blue/30 hover:bg-spider-blue hover:text-spider-white focus-visible:ring-spider-blue-bright;
+    @apply btn text-[#F8FAFC] border border-white/20 bg-white/5 hover:border-[#22D3EE] hover:text-[#22D3EE] hover:bg-[#2C2A89]/50;
   }
 
   /* Original SaaS card for Admin Portal to not break */
@@ -63,34 +104,35 @@ html {
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  /* New Editorial Cards for Public */
   .editorial-card {
-    @apply rounded-[32px] p-8 md:p-12 transition-all duration-500 overflow-hidden relative border;
+    @apply rounded-3xl p-6 sm:p-8 lg:p-10 transition-all duration-300 overflow-hidden relative border;
   }
 
-  .editorial-card-teal {
-    @apply editorial-card bg-spider-navy text-spider-white border-spider-blue/30;
-  }
-
-  .editorial-card-sand {
-    @apply editorial-card bg-spider-black text-spider-blue border-spider-red;
-  }
-
+  .editorial-card-teal,
+  .editorial-card-sand,
   .editorial-card-black {
-    @apply editorial-card bg-spider-navy text-spider-white border-spider-blue/20;
+    @apply editorial-card;
+    background: linear-gradient(145deg, rgba(26, 26, 100, 0.72), rgba(11, 9, 48, 0.92));
+    border-color: rgba(92, 73, 198, 0.35);
+    color: #F8FAFC;
   }
 
   .input {
-    @apply w-full rounded-2xl bg-spider-navy px-5 py-4 text-base text-spider-white placeholder:text-[var(--spider-muted)] focus:outline-none focus:ring-2 focus:ring-spider-red focus:border-transparent transition;
-    border: 1px solid var(--spider-blue);
+    @apply w-full rounded-xl px-4 py-3.5 text-base text-[#F8FAFC] placeholder:text-[#A1A1B5]/70 focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/50 transition;
+    background: rgba(11, 9, 48, 0.75);
+    border: 1px solid rgba(92, 73, 198, 0.4);
+  }
+
+  .input:focus {
+    border-color: #22D3EE;
   }
 
   .label {
-    @apply mb-2 block text-sm font-semibold tracking-wide uppercase text-[var(--spider-light-gray)];
+    @apply mb-2 block text-xs font-semibold tracking-wider uppercase text-[#A1A1B5];
   }
 
   .badge {
-    @apply inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wider border;
+    @apply inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold tracking-wider border;
   }
 }
 
@@ -100,7 +142,7 @@ html {
     width: 4px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: rgba(92, 73, 198, 0.45);
     border-radius: 9999px;
   }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
@@ -108,8 +150,8 @@ html {
   .px-safe { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 }
 
-/* Spider Command Center admin theme. Scoped so the public site keeps its
-   existing CTUG editorial treatment. */
+/* Spider Command Center admin theme. Scoped so the public site uses
+   the CTUG Nexus x Avengers cosmic purple-blue design system. */
 @layer components {
   .admin-shell {
     --admin-void: #060810;
@@ -260,8 +302,6 @@ html {
     outline: none;
   }
 
-  /* Keep legacy light-theme utility classes from leaking into admin tables,
-     badges, cards, and controls. */
   .admin-shell .text-navy-900,
   .admin-shell .text-navy-800,
   .admin-shell .text-navy-700,
@@ -549,10 +589,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
   }
 }

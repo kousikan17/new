@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { MapPin, Mail, Phone, Linkedin, Instagram, Github, Twitter, Send, Loader2, Map } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { MapPin, Mail, Phone, Linkedin, Instagram, Github, Twitter, Send, Loader2, Sparkles } from "lucide-react";
 import SEO from "../../components/public/SEO";
+import { AmbientGlow, CosmicGrid, HudCorner } from "../../components/public/CosmicBackdrop";
 import { publicApi } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 
 const initialForm = { name: "", email: "", phone: "", subject: "", message: "" };
 
 export default function Contact() {
+  const prefersReducedMotion = useReducedMotion();
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
-  const [content, setContent] = useState(null);
+  const [pageContent, setPageContent] = useState(null);
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -18,10 +20,9 @@ export default function Contact() {
       .getPages()
       .then((res) => {
         const pages = res.data.data || [];
-        const contactPage = pages.find(p => p.slug === 'contact');
-        setContent(contactPage?.content || null);
+        setPageContent(pages.find((p) => p.slug === "contact") || null);
       })
-      .catch(() => setContent(null));
+      .catch(() => setPageContent(null));
   }, []);
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -46,108 +47,200 @@ export default function Contact() {
 
   return (
     <>
-      <SEO title="Contact" description="Get in touch with CTUG Association — reach out with questions, collaboration ideas, or feedback." />
+      <SEO
+        title="Contact"
+        description="Get in touch with CTUG Association — reach out with questions, collaboration ideas, or feedback."
+      />
 
-      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-16 text-center sm:pt-24 sm:pb-20">
+        <CosmicGrid />
+        <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
+        <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
+
         <div className="container-page relative z-10 flex flex-col items-center">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+            <Sparkles className="h-3.5 w-3.5" /> Connect With CTUG
+          </span>
+          <motion.h1
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-[12vw] sm:text-[10vw] lg:text-[8vw] font-bold text-spider-white uppercase leading-none tracking-tighter drop-shadow-[0_0_15px_rgba(0,168,255,0.5)]"
+            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
           >
-            {content?.title || "CONTACT US"}
+            {pageContent?.heading || "Contact Us"}
           </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mt-8 max-w-xl text-lg text-spider-muted font-body uppercase tracking-widest font-semibold"
+            transition={{ delay: 0.08 }}
+            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
           >
-            {content?.description || "Questions, collaboration ideas, or feedback"}
+            {pageContent?.description || "Questions, collaboration ideas, event partnerships, or feedback — we'd love to hear from you."}
           </motion.p>
         </div>
       </section>
 
       <section className="container-page py-16 lg:py-24">
-        <div className="grid gap-12 lg:grid-cols-5">
-          <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="lg:col-span-2 space-y-8">
-            <div className="bg-spider-navy p-8 sm:p-10 border border-spider-blue/30 shadow-[0_0_20px_rgba(0,87,184,0.1)] rounded-2xl h-full">
-              <h3 className="mb-8 font-display text-2xl font-bold uppercase tracking-tight text-spider-white">Get in Touch</h3>
-              <ul className="space-y-6 text-spider-muted font-body">
+        <div className="grid gap-10 lg:grid-cols-5">
+          <motion.div
+            initial={{ opacity: 0, x: -16 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="lg:col-span-2"
+          >
+            <div className="nexus-card relative h-full overflow-hidden p-8 sm:p-10">
+              <HudCorner className="bottom-0 right-0 rotate-90 text-[#5C49C6]" />
+              <h2 className="font-display mb-6 text-2xl font-bold text-[#F8FAFC]">Get in Touch</h2>
+              <ul className="space-y-6 text-sm sm:text-base text-[#A1A1B5]">
                 <li className="flex items-start gap-4">
-                  <MapPin className="h-5 w-5 mt-1 text-spider-red shrink-0" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/70 text-[#22D3EE]">
+                    <MapPin className="h-4 w-4" />
+                  </span>
                   <span className="leading-relaxed">
                     Department of Computer Science, CTUG Institute of Technology, Campus Road, City — 400001
                   </span>
                 </li>
                 <li className="flex items-center gap-4">
-                  <Mail className="h-5 w-5 text-spider-red shrink-0" />
-                  <a href="mailto:association@ctugassociation.org" className="hover:text-spider-blue-bright transition-colors">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/70 text-[#22D3EE]">
+                    <Mail className="h-4 w-4" />
+                  </span>
+                  <a href="mailto:association@ctugassociation.org" className="hover:text-[#22D3EE] transition-colors">
                     association@ctugassociation.org
                   </a>
                 </li>
                 <li className="flex items-center gap-4">
-                  <Phone className="h-5 w-5 text-spider-red shrink-0" />
-                  <a href="tel:+910000000000" className="hover:text-spider-blue-bright transition-colors">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/70 text-[#22D3EE]">
+                    <Phone className="h-4 w-4" />
+                  </span>
+                  <a href="tel:+910000000000" className="hover:text-[#22D3EE] transition-colors">
                     +91 00000 00000
                   </a>
                 </li>
               </ul>
-              
-              <div className="mt-12 flex gap-4">
-                {[Linkedin, Instagram, Github, Twitter].map((Icon, i) => (
-                  <a key={i} href="#" aria-label="Social link" className="flex h-12 w-12 items-center justify-center rounded-full bg-spider-blue/10 text-spider-white border border-spider-blue/30 hover:bg-spider-blue hover:shadow-[0_0_15px_rgba(0,168,255,0.4)] transition-all">
-                    <Icon className="h-5 w-5" />
-                  </a>
-                ))}
+
+              <div className="mt-10 border-t border-[#5C49C6]/25 pt-8">
+                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#A1A1B5]">
+                  Follow CTUG
+                </p>
+                <div className="flex gap-3">
+                  {[
+                    { Icon: Linkedin, label: "LinkedIn" },
+                    { Icon: Instagram, label: "Instagram" },
+                    { Icon: Github, label: "GitHub" },
+                    { Icon: Twitter, label: "Twitter" },
+                  ].map(({ Icon, label }) => (
+                    <a
+                      key={label}
+                      href="#top"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      aria-label={label}
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/65 text-[#F8FAFC] transition-all hover:border-[#22D3EE] hover:bg-[#2C2A89] hover:text-[#22D3EE]"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </motion.div>
 
           <motion.form
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 16 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             onSubmit={handleSubmit}
-            className="bg-spider-navy lg:col-span-3 space-y-6 p-8 sm:p-12 border border-spider-blue/30 shadow-[0_0_30px_rgba(0,87,184,0.15)] rounded-2xl"
+            className="nexus-card lg:col-span-3 space-y-6 p-8 sm:p-10"
           >
-            <h3 className="mb-8 font-display text-2xl font-bold uppercase tracking-tight text-spider-white">Send a Message</h3>
-            
+            <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">Send a Message</h2>
+
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label className="label" htmlFor="name">Name</label>
-                <input id="name" name="name" value={form.name} onChange={handleChange} className="input" placeholder="Your name" required />
+                <label className="label" htmlFor="name">
+                  Name <span className="text-[#F43F75]">*</span>
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  className="input"
+                  placeholder="Your name"
+                  required
+                />
               </div>
               <div>
-                <label className="label" htmlFor="email">Email</label>
-                <input id="email" type="email" name="email" value={form.email} onChange={handleChange} className="input" placeholder="you@example.com" required />
+                <label className="label" htmlFor="email">
+                  Email <span className="text-[#F43F75]">*</span>
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  className="input"
+                  placeholder="you@example.com"
+                  required
+                />
               </div>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label className="label" htmlFor="phone">Phone (optional)</label>
-                <input id="phone" name="phone" value={form.phone} onChange={handleChange} className="input" placeholder="9876543210" />
+                <label className="label" htmlFor="phone">
+                  Phone (optional)
+                </label>
+                <input
+                  id="phone"
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  className="input"
+                  placeholder="9876543210"
+                />
               </div>
               <div>
-                <label className="label" htmlFor="subject">Subject</label>
-                <input id="subject" name="subject" value={form.subject} onChange={handleChange} className="input" placeholder="How can we help?" required />
+                <label className="label" htmlFor="subject">
+                  Subject <span className="text-[#F43F75]">*</span>
+                </label>
+                <input
+                  id="subject"
+                  name="subject"
+                  value={form.subject}
+                  onChange={handleChange}
+                  className="input"
+                  placeholder="How can we help?"
+                  required
+                />
               </div>
             </div>
 
             <div>
-              <label className="label" htmlFor="message">Message</label>
-              <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={6} className="input resize-none" placeholder="Write your message..." required />
+              <label className="label" htmlFor="message">
+                Message <span className="text-[#F43F75]">*</span>
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                value={form.message}
+                onChange={handleChange}
+                rows={5}
+                className="input resize-none"
+                placeholder="Write your message..."
+                required
+              />
             </div>
 
-            <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto mt-4">
+            <button type="submit" disabled={submitting} className="btn btn-pink w-full sm:w-auto">
               {submitting ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin mr-2" /> Sending...
+                  <Loader2 className="h-4 w-4 animate-spin" /> Sending...
                 </>
               ) : (
                 <>
-                  Send Message <Send className="h-5 w-5 ml-2" />
+                  Send Message <Send className="h-4 w-4" />
                 </>
               )}
             </button>

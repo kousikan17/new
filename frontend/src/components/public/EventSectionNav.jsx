@@ -12,9 +12,9 @@ export default function EventSectionNav({ sections, activeSection, onSelect }) {
   return (
     <nav
       aria-label="Event sections"
-      className="sticky top-[69px] lg:top-[73px] z-40 border-y border-spider-blue/20 bg-spider-navy/95 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-md"
+      className="sticky top-[65px] xl:top-[69px] z-40 border-y border-[#5C49C6]/30 bg-[#0B0930]/92 shadow-[0_12px_36px_rgba(11,9,48,0.6)] backdrop-blur-xl"
     >
-      <div className="container-page py-2.5 sm:py-4">
+      <div className="container-page py-3">
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3" ref={navRef}>
           {sections.map((section) => {
             const isActive = activeSection === section.id;
@@ -25,10 +25,10 @@ export default function EventSectionNav({ sections, activeSection, onSelect }) {
                 data-section={section.id}
                 aria-current={isActive ? "location" : undefined}
                 onClick={() => onSelect(section.id)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-spider-blue-bright focus-visible:ring-offset-2 focus-visible:ring-offset-spider-navy sm:px-4 sm:py-2 ${
+                className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${
                   isActive
-                    ? "border-spider-blue-bright bg-spider-blue text-spider-white shadow-[0_0_15px_rgba(0,168,255,0.45)]"
-                    : "border-spider-blue/10 text-spider-muted hover:border-spider-blue/30 hover:bg-spider-blue/10 hover:text-spider-white"
+                    ? "border-[#22D3EE] bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_18px_rgba(34,211,238,0.3)]"
+                    : "border-[#5C49C6]/25 bg-[#1A1A64]/45 text-[#A1A1B5] hover:border-[#22D3EE]/50 hover:text-[#F8FAFC]"
                 }`}
               >
                 {section.label}

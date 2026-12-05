@@ -8,60 +8,86 @@ export default function TeamCard({ member, index = 0 }) {
   const position = member.designation || member.position_title || member.position || member.faculty_role;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
+    <motion.article
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      className="group relative aspect-[3/4] w-full overflow-hidden rounded-[24px] bg-spider-navy isolate border border-spider-blue/20 hover:border-spider-blue/50"
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.05 }}
+      className="nexus-card group relative aspect-[3/4] w-full overflow-hidden isolate"
     >
-      {/* Background Image */}
-      <div className="absolute inset-0">
+      {/* Profile Image */}
+      <div className="absolute inset-0 bg-[#1A1A64]">
         {image ? (
           <img
             src={resolveImageUrl(image)}
             alt={name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 opacity-80 mix-blend-luminosity group-hover:mix-blend-normal group-hover:opacity-100"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-spider-blue/10 text-spider-blue-bright">
-            <User className="h-16 w-16 opacity-50" />
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2C2A89]/60 to-[#0B0930]">
+            <User className="h-16 w-16 text-[#22D3EE]/40" />
           </div>
         )}
       </div>
 
-      {/* Gradients */}
-      <div className="absolute inset-0 bg-gradient-to-t from-spider-black via-spider-black/40 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-60" />
-      
+      {/* Cosmic gradient overlay */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0930] via-[#0B0930]/55 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-85" />
+
       {/* Content */}
-      <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8 z-10 text-left">
-        <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-spider-white mb-1">{name}</h3>
-        <p className="text-sm sm:text-base font-semibold tracking-wider uppercase text-spider-blue-bright mb-2">{position}</p>
-        
-        {member.department && <p className="text-xs text-spider-muted uppercase tracking-widest">{member.department}</p>}
-        
-        {/* Social Links hidden by default, slide up on hover */}
-        <div className="mt-6 flex gap-3 overflow-hidden">
-          <div className="flex gap-3 translate-y-8 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100">
-            {member.linkedin && (
-              <a href={member.linkedin} target="_blank" rel="noreferrer" aria-label={`${name} on LinkedIn`} className="flex h-10 w-10 items-center justify-center rounded-full bg-spider-blue/10 text-spider-white backdrop-blur-md hover:bg-spider-blue hover:text-spider-white transition-colors border border-spider-blue/30">
-                <Linkedin className="h-4 w-4" />
-              </a>
-            )}
-            {member.instagram && (
-              <a href={member.instagram} target="_blank" rel="noreferrer" aria-label={`${name} on Instagram`} className="flex h-10 w-10 items-center justify-center rounded-full bg-spider-blue/10 text-spider-white backdrop-blur-md hover:bg-spider-blue hover:text-spider-white transition-colors border border-spider-blue/30">
-                <Instagram className="h-4 w-4" />
-              </a>
-            )}
-            {member.github && (
-              <a href={member.github} target="_blank" rel="noreferrer" aria-label={`${name} on GitHub`} className="flex h-10 w-10 items-center justify-center rounded-full bg-spider-blue/10 text-spider-white backdrop-blur-md hover:bg-spider-blue hover:text-spider-white transition-colors border border-spider-blue/30">
-                <Github className="h-4 w-4" />
-              </a>
-            )}
-          </div>
+      <div className="relative z-10 flex h-full flex-col justify-end p-6 text-left">
+        <div className="rounded-2xl border border-[#5C49C6]/35 bg-[#0B0930]/75 p-4 backdrop-blur-md transition-colors group-hover:border-[#22D3EE]/50">
+          <h3 className="font-display text-lg font-bold text-[#F8FAFC] sm:text-xl truncate">
+            {name}
+          </h3>
+          {position && (
+            <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-[#22D3EE] truncate">
+              {position}
+            </p>
+          )}
+          {member.department && (
+            <p className="mt-1 text-xs text-[#A1A1B5] truncate">{member.department}</p>
+          )}
+
+          {(member.linkedin || member.instagram || member.github) && (
+            <div className="mt-3 flex gap-2 border-t border-[#5C49C6]/25 pt-3">
+              {member.linkedin && (
+                <a
+                  href={member.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${name} on LinkedIn`}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C49C6]/40 bg-[#1A1A64]/75 text-[#F8FAFC] transition-colors hover:border-[#22D3EE] hover:text-[#22D3EE]"
+                >
+                  <Linkedin className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {member.instagram && (
+                <a
+                  href={member.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${name} on Instagram`}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C49C6]/40 bg-[#1A1A64]/75 text-[#F8FAFC] transition-colors hover:border-[#F43F75] hover:text-[#F43F75]"
+                >
+                  <Instagram className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {member.github && (
+                <a
+                  href={member.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${name} on GitHub`}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C49C6]/40 bg-[#1A1A64]/75 text-[#F8FAFC] transition-colors hover:border-[#22D3EE] hover:text-[#22D3EE]"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }

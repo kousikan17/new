@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import { Award } from "lucide-react";
-import { motion } from "framer-motion";
+import { Award, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import AchievementCard from "../../components/public/AchievementCard";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
 import EmptyState from "../../components/public/EmptyState";
 import SEO from "../../components/public/SEO";
+import { AmbientGlow, CosmicGrid } from "../../components/public/CosmicBackdrop";
 import { publicApi } from "../../services/api";
 
 export default function Achievements() {
+  const prefersReducedMotion = useReducedMotion();
   const [achievements, setAchievements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -25,63 +27,78 @@ export default function Achievements() {
 
   useEffect(load, []);
 
-  const sorted = [...achievements].sort((a, b) => b.year - a.year);
+  const sorted = [...achievements].sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
   const featured = sorted.find((a) => a.featured) || sorted[0];
   const rest = sorted.filter((a) => a !== featured);
 
   const byYear = rest.reduce((acc, a) => {
-    acc[a.year] = acc[a.year] || [];
-    acc[a.year].push(a);
+    const yr = a.year || "Recent";
+    acc[yr] = acc[yr] || [];
+    acc[yr].push(a);
     return acc;
   }, {});
-  const years = Object.keys(byYear).sort((a, b) => b - a);
+  const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
 
   return (
     <>
-      <SEO title="Achievements" description="A timeline of CTUG Association's achievements and recognitions." />
+      <SEO title="Achievements" description="A showcase of CTUG Association's awards, competition wins, and milestones." />
 
-      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-16 text-center sm:pt-24 sm:pb-20">
+        <CosmicGrid />
+        <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
+        <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
+
         <div className="container-page relative z-10 flex flex-col items-center">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+            <Sparkles className="h-3.5 w-3.5" /> Milestones & Honors
+          </span>
+          <motion.h1
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-[11vw] sm:text-[9vw] lg:text-[7vw] font-bold text-spider-white uppercase leading-none tracking-tighter"
+            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
           >
-            ACHIEVEMENTS
+            Student <span className="text-[#22D3EE]">Achievements</span>
           </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mt-8 max-w-xl text-lg text-spider-muted font-body uppercase tracking-widest font-semibold"
+            transition={{ delay: 0.08 }}
+            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
           >
-            Milestones and recognitions
+            Competition victories, research recognitions, and engineering milestones achieved by CTUG members.
           </motion.p>
         </div>
       </section>
 
-      <section className="container-page py-20 lg:py-32">
+      <section className="container-page py-16 lg:py-24">
         {loading ? (
           <Loader label="Loading achievements..." />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : achievements.length === 0 ? (
-          <EmptyState icon={Award} title="No achievements yet" message="Check back soon for updates." />
+          <EmptyState
+            icon={Award}
+            title="No achievements yet"
+            message="Check back soon for published awards and student accomplishments."
+          />
         ) : (
-          <div className="mx-auto max-w-5xl space-y-24">
+          <div className="mx-auto max-w-5xl space-y-16">
             {featured && (
               <div>
-                <h2 className="mb-6 font-display text-4xl sm:text-5xl uppercase tracking-tighter text-spider-red">Featured</h2>
+                <h2 className="font-display mb-6 text-2xl font-bold text-[#22D3EE] sm:text-3xl">
+                  Featured Recognition
+                </h2>
                 <AchievementCard achievement={featured} featured />
               </div>
             )}
-            
+
             {years.map((year) => (
-              <div key={year} className="relative pt-12 border-t border-spider-blue/20">
-                <div className="mb-10">
-                  <span className="font-display text-7xl font-bold text-spider-white uppercase tracking-tighter opacity-50">{year}</span>
+              <div key={year} className="border-t border-[#5C49C6]/25 pt-12">
+                <div className="mb-8 flex items-center gap-4">
+                  <span className="font-display text-4xl font-bold text-[#F8FAFC] sm:text-5xl">{year}</span>
+                  <div className="h-px flex-1 bg-gradient-to-r from-[#5C49C6]/50 to-transparent" />
                 </div>
-                <div className="space-y-8">
+                <div className="space-y-6">
                   {byYear[year].map((a, i) => (
                     <AchievementCard key={a.id} achievement={a} index={i} />
                   ))}

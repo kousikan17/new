@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Sparkles, AlertCircle } from "lucide-react";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
 import SEO from "../../components/public/SEO";
 import EventCard from "../../components/public/EventCard";
+import ParentEventNav from "../../components/public/ParentEventNav";
+import { AmbientGlow, CosmicGrid } from "../../components/public/CosmicBackdrop";
 import { publicApi, resolveImageUrl } from "../../services/api";
-import { WebBackground, SpiderGlow, WebCorner } from "../../components/public/SpiderWebs";
 
 export default function SectionEventsPage() {
   const { sectionSlug } = useParams();
@@ -20,71 +21,103 @@ export default function SectionEventsPage() {
     publicApi
       .getParentEvent(sectionSlug)
       .then((res) => setSection(res.data?.data))
-      .catch(() => {
-        setError("This section could not be found.");
-      })
+      .catch(() => setError("This event series could not be found."))
       .finally(() => setLoading(false));
   };
 
   useEffect(load, [sectionSlug]);
 
+  const children = section?.children || [];
+
+  const groupedEvents = useMemo(() => {
+    const groups = {};
+    children.forEach((event) => {
+      const cat = (event.event_category?.name || event.category || "Events").trim();
+      if (!groups[cat]) groups[cat] = [];
+      groups[cat].push(event);
+    });
+    return groups;
+  }, [children]);
+
   if (loading) return <Loader label="Loading section events..." />;
   if (error || !section) return <ErrorState message={error || "Section not found."} onRetry={load} />;
-
-  const children = section.children || [];
-  const eventCount = children.length;
 
   return (
     <>
       <SEO title={`${section.title} Events`} description={`Explore all events from ${section.title}`} />
 
-      {/* Hero Section */}
-      <section className="relative flex flex-col justify-center overflow-hidden bg-spider-navy pt-24 pb-16 lg:pt-32 lg:pb-24">
-        <WebBackground />
-        <SpiderGlow color="blue" className="top-0 left-1/4 w-[600px] h-[600px] opacity-40" />
-        <WebCorner className="top-0 right-0 rotate-90 text-spider-red opacity-30" />
-        
-        <div className="container-page relative z-10 flex flex-col items-center text-center">
-          <Link to="/events" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold tracking-wide uppercase text-spider-muted hover:text-spider-red transition-colors">
-            <ArrowLeft className="h-4 w-4" /> All Sections
-          </Link>
-          
-          <div className="mb-4 inline-flex items-center justify-center gap-2 rounded-full border border-spider-blue/30 bg-spider-blue/5 px-4 py-1.5 backdrop-blur-sm">
-            <Sparkles className="h-4 w-4 text-spider-blue-bright" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-spider-blue-bright">
-              {eventCount} {eventCount === 1 ? "EVENT" : "EVENTS"}
-            </span>
-          </div>
+      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-16 text-center sm:pt-24 sm:pb-20">
+        <CosmicGrid />
+        <AmbientGlow color="purple" className="-top-24 left-1/4 h-80 w-80 opacity-30" />
+        <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
-          <h1 className="font-display text-4xl font-bold uppercase tracking-tighter text-spider-white drop-shadow-[0_0_24px_rgba(225,6,0,0.4)] sm:text-6xl lg:text-7xl italic">
-            {section.title} <span className="text-spider-red">EVENTS</span>
+        {section.image && (
+          <img
+            src={resolveImageUrl(section.image)}
+            alt={section.title}
+            fetchpriority="high"
+            className="absolute inset-0 h-full w-full object-cover opacity-20"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0930] via-[#0B0930]/60 to-[#0B0930]/30" />
+
+        <div className="container-page relative z-10 flex flex-col items-center">
+          <Link
+            to="/events"
+            className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1A1B5] hover:text-[#22D3EE] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" /> All Events
+          </Link>
+
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/50 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+            <Sparkles className="h-3.5 w-3.5" /> Flagship Event Series
+          </span>
+
+          <h1 className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl lg:text-7xl">
+            {section.title}
           </h1>
-          <p className="mt-6 max-w-2xl text-base text-spider-light-gray sm:text-lg">
-            Explore all events from this CTUG section.
+          <p className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg">
+            Explore all technical activities, workshops, and competitions under {section.title}.
           </p>
         </div>
       </section>
 
-      {/* Events Grid Section */}
-      <section className="relative min-h-[50vh] bg-spider-black py-16 lg:py-24">
-        <SpiderGlow color="red" className="bottom-0 right-1/4 w-[500px] h-[500px] opacity-20" />
-        <div className="absolute left-1/2 top-0 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-spider-blue-bright/50 to-transparent" />
+      <ParentEventNav activeSlug={section.slug} />
 
-        <div className="container-page relative z-10 mx-auto max-w-6xl">
-          {eventCount === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-spider-blue/20 bg-spider-navy/50 py-24 text-center backdrop-blur-sm">
-              <AlertCircle className="mb-4 h-12 w-12 text-spider-blue/40" />
-              <h3 className="font-display text-2xl uppercase tracking-wider text-spider-white">No events available</h3>
-              <p className="mt-2 max-w-sm text-spider-muted">There are currently no events announced for this section. Check back later!</p>
-            </div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {children.map((child, index) => (
-                <EventCard key={child.id} event={child} index={index} />
-              ))}
-            </div>
-          )}
-        </div>
+      <section className="container-page relative z-10 py-16 lg:py-24">
+        {children.length === 0 ? (
+          <div className="nexus-card flex flex-col items-center justify-center py-20 text-center">
+            <AlertCircle className="mb-4 h-12 w-12 text-[#22D3EE]/60" />
+            <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">Activities coming soon</h2>
+            <p className="mt-2 max-w-sm text-sm text-[#A1A1B5]">
+              There are currently no events announced under this series. Check back soon.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-16">
+            {Object.entries(groupedEvents).map(([category, list]) => (
+              <div key={category}>
+                <div className="mb-7 flex items-center justify-between border-b border-[#5C49C6]/25 pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
+                    <h2 className="font-display text-2xl font-bold capitalize text-[#F8FAFC] sm:text-3xl">
+                      {category}
+                    </h2>
+                  </div>
+                  <span className="rounded-full border border-[#5C49C6]/40 bg-[#1A1A64]/65 px-3.5 py-1 text-xs font-semibold text-[#22D3EE]">
+                    {list.length} {list.length === 1 ? "Event" : "Events"}
+                  </span>
+                </div>
+
+                <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                  {list.map((event, index) => (
+                    <EventCard key={event.id} event={event} index={index} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </>
   );

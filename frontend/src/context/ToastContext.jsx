@@ -23,15 +23,20 @@ export function ToastProvider({ children }) {
   );
 
   const icons = {
-    success: <CheckCircle2 className="h-5 w-5 text-emerald-400" />,
-    error: <XCircle className="h-5 w-5 text-red-400" />,
-    info: <Info className="h-5 w-5 text-royal-500" />,
+    success: <CheckCircle2 className="h-5 w-5 text-[#22D3EE]" />,
+    error: <XCircle className="h-5 w-5 text-[#F43F75]" />,
+    info: <Info className="h-5 w-5 text-[#5C49C6]" />,
   };
+
+  const isAdmin = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
 
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="admin-toast-region fixed top-4 right-4 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm" aria-live="polite">
+      <div
+        className="admin-toast-region fixed top-4 right-4 z-[1100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
+        aria-live="polite"
+      >
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
@@ -39,11 +44,20 @@ export function ToastProvider({ children }) {
               initial={{ opacity: 0, y: -16, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40, scale: 0.95 }}
-              className={`admin-toast admin-toast-${t.type} flex items-start gap-3 rounded-xl bg-ink-800 shadow-card-hover border border-white/10 px-4 py-3`}
+              className={`admin-toast admin-toast-${t.type} flex items-start gap-3 rounded-2xl px-4 py-3.5 backdrop-blur-xl shadow-card-hover ${
+                isAdmin
+                  ? "border border-white/10 bg-ink-800"
+                  : "border border-[#5C49C6]/45 bg-[#0B0930]/92 shadow-[0_14px_40px_rgba(11,9,48,0.85)]"
+              }`}
             >
               {icons[t.type]}
-              <p className="flex-1 text-sm text-slate-200">{t.message}</p>
-              <button onClick={() => removeToast(t.id)} className="text-slate-500 hover:text-slate-200" aria-label="Dismiss notification">
+              <p className="flex-1 text-sm text-[#F8FAFC]">{t.message}</p>
+              <button
+                type="button"
+                onClick={() => removeToast(t.id)}
+                className="text-[#A1A1B5] hover:text-[#F8FAFC]"
+                aria-label="Dismiss notification"
+              >
                 <X className="h-4 w-4" />
               </button>
             </motion.div>

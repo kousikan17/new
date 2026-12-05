@@ -11,7 +11,7 @@ export default function StatCounter({ value, label, icon: Icon, index = 0 }) {
   useEffect(() => {
     if (!inView) return;
     const controls = animate(0, numericValue, {
-      duration: 1.6,
+      duration: 1.4,
       ease: "easeOut",
       onUpdate: (v) => setDisplay(Math.floor(v)),
     });
@@ -21,21 +21,27 @@ export default function StatCounter({ value, label, icon: Icon, index = 0 }) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      className="bg-spider-navy rounded-2xl flex flex-col items-center gap-4 p-8 sm:p-10 text-center border border-spider-blue/30 shadow-[0_0_20px_rgba(0,87,184,0.1)] hover:shadow-[0_0_30px_rgba(0,168,255,0.3)] hover:border-spider-blue-bright transition-all"
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="nexus-card group relative flex flex-col items-center gap-3 p-6 sm:p-8 text-center overflow-hidden"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      />
       {Icon && (
-        <span className="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-spider-blue/10 text-spider-blue-bright border border-spider-blue/30 shadow-[0_0_15px_rgba(0,168,255,0.3)]">
-          <Icon className="h-6 w-6" />
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#5C49C6]/45 bg-[#453AA4]/25 text-[#22D3EE] shadow-[0_0_20px_rgba(34,211,238,0.18)] transition-transform duration-300 group-hover:scale-105">
+          <Icon className="h-5 w-5" />
         </span>
       )}
-      <span className="font-display text-5xl sm:text-6xl font-bold uppercase tracking-tighter text-spider-white">
+      <span className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl tabular-nums">
         {display}
         {suffix}
       </span>
-      <span className="text-sm font-semibold uppercase tracking-widest text-spider-muted">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A1A1B5]">
+        {label}
+      </span>
     </motion.div>
   );
 }

@@ -1,39 +1,64 @@
 import { motion } from "framer-motion";
 import * as Icons from "lucide-react";
+import { Calendar } from "lucide-react";
 import { resolveImageUrl } from "../../services/api";
 
 export default function ActivityCard({ activity, index = 0 }) {
-  const Icon = Icons[activity.icon_name] || Icons.Sparkles;
+  const iconKey = activity.icon || activity.icon_name;
+  const Icon = Icons[iconKey] || Icons.Sparkles;
+  const dateObj = activity.date ? new Date(activity.date) : null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
+    <motion.article
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      className="group editorial-card p-0 overflow-hidden flex flex-col h-full bg-spider-navy border border-spider-blue/20 hover:border-spider-blue-bright/50 transition-colors shadow-[0_0_15px_rgba(0,87,184,0.1)] hover:shadow-[0_0_30px_rgba(0,168,255,0.2)]"
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.06 }}
+      className="nexus-card group flex h-full flex-col overflow-hidden"
     >
       {activity.image ? (
-        <div className="relative aspect-video w-full overflow-hidden border-b border-spider-blue/20">
-          <img src={resolveImageUrl(activity.image)} alt={activity.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 mix-blend-luminosity opacity-80 group-hover:mix-blend-normal group-hover:opacity-100" />
-          <div className="absolute inset-0 bg-gradient-to-t from-spider-navy to-transparent opacity-80" />
-          <div className="absolute top-4 left-4 h-14 w-14 rounded-full bg-spider-black flex items-center justify-center border border-spider-blue/30 text-spider-blue-bright shadow-[0_0_15px_rgba(0,168,255,0.3)]">
-            <Icon className="h-6 w-6" />
+        <div className="relative aspect-video w-full overflow-hidden border-b border-[#5C49C6]/25 bg-[#1A1A64]">
+          <img
+            src={resolveImageUrl(activity.image)}
+            alt={activity.title}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0930]/85 via-transparent to-transparent" />
+          <div className="absolute bottom-3 left-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[#22D3EE]/40 bg-[#0B0930]/85 text-[#22D3EE] backdrop-blur-md shadow-[0_0_16px_rgba(34,211,238,0.22)]">
+            <Icon className="h-5 w-5" />
           </div>
         </div>
       ) : (
-        <div className="pt-8 px-8 pb-4">
-          <div className="h-16 w-16 rounded-full bg-spider-blue/10 border border-spider-blue/30 flex items-center justify-center text-spider-blue-bright mb-2 shadow-[0_0_15px_rgba(0,168,255,0.2)]">
-            <Icon className="h-8 w-8" />
+        <div className="px-6 pt-6">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#5C49C6]/45 bg-[#453AA4]/25 text-[#22D3EE] shadow-[0_0_18px_rgba(34,211,238,0.18)]">
+            <Icon className="h-6 w-6" />
           </div>
         </div>
       )}
-      
-      <div className="p-8 flex flex-col flex-grow">
-        <span className="badge bg-spider-blue/10 border-spider-blue/20 text-spider-muted mb-4 uppercase tracking-widest text-[10px] w-fit font-bold">{activity.category}</span>
-        <h3 className="font-display text-3xl font-bold uppercase tracking-tight text-spider-white mb-4 group-hover:text-spider-blue-bright transition-colors">{activity.title}</h3>
-        <p className="text-spider-muted font-body leading-relaxed line-clamp-4">{activity.description}</p>
+
+      <div className="flex flex-1 flex-col p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          {activity.category && (
+            <span className="rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#22D3EE]">
+              {activity.category}
+            </span>
+          )}
+          {dateObj && (
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#A1A1B5]">
+              <Calendar className="h-3.5 w-3.5 text-[#5C49C6]" />
+              {dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+            </span>
+          )}
+        </div>
+
+        <h3 className="font-display mb-2.5 text-xl font-bold text-[#F8FAFC] transition-colors group-hover:text-[#22D3EE]">
+          {activity.title}
+        </h3>
+        <p className="line-clamp-4 text-sm leading-relaxed text-[#A1A1B5]">
+          {activity.description}
+        </p>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }

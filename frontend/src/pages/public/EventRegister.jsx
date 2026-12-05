@@ -37,18 +37,14 @@ export default function EventRegister() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [regMode, setRegMode] = useState("individual"); // "individual" or "team"
+  const [regMode, setRegMode] = useState("individual");
   const [teamName, setTeamName] = useState("");
-  const [members, setMembers] = useState([
-    { ...initialMember, is_team_leader: true },
-  ]);
-
-  // Individual fields (same as member 0)
+  const [members, setMembers] = useState([{ ...initialMember, is_team_leader: true }]);
   const [form, setForm] = useState(initialMember);
-  
+
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
-  const [success, setSuccess] = useState(null); // stores team_id or member id
+  const [success, setSuccess] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -63,19 +59,15 @@ export default function EventRegister() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <Loader label="Loading event..." />;
-  if (error || !event)
-    return <ErrorState message={error || "Event not found."} />;
+  if (loading) return <Loader label="Loading registration..." />;
+  if (error || !event) return <ErrorState message={error || "Event not found."} />;
 
-  const isRegOpen =
-    event.registration_enabled &&
-    event.effective_status === "registration_open";
+  const isRegOpen = event.registration_enabled && event.effective_status === "registration_open";
   if (!isRegOpen) return <Navigate to={`/event/${slug}`} replace />;
 
   const registrationFields = enabledRegistrationFields(event.custom_fields);
 
-  const handleIndivChange = (e) =>
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const handleIndivChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const handleMemberChange = (index, field, value) => {
     const updated = [...members];
@@ -109,13 +101,12 @@ export default function EventRegister() {
   const removeMember = (index) => {
     if (members.length > 1) {
       const updated = members.filter((_, i) => i !== index);
-      // Ensure leader exists
       if (!updated.some((m) => m.is_team_leader)) {
         updated[0].is_team_leader = true;
       }
       setMembers(updated);
     }
-  }
+  };
 
   const setLeader = (index) => {
     setMembers(members.map((m, i) => ({ ...m, is_team_leader: i === index })));
@@ -157,18 +148,14 @@ export default function EventRegister() {
     setSubmitting(true);
     try {
       const res = await publicApi.registerEvent(payload);
-
       if (res.data.success) {
         setSuccess(res.data.data.team_id || res.data.data.id);
       } else {
-        setSubmitError(
-          res.data.message || "Registration failed. Please try again.",
-        );
+        setSubmitError(res.data.message || "Registration failed. Please try again.");
       }
     } catch (err) {
       setSubmitError(
-        err.response?.data?.message ||
-          "Registration failed. Please check your connection and try again.",
+        err.response?.data?.message || "Registration failed. Please check your connection and try again."
       );
     } finally {
       setSubmitting(false);
@@ -181,30 +168,25 @@ export default function EventRegister() {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="card w-full max-w-md p-10 text-center relative overflow-hidden"
+          className="nexus-card relative w-full max-w-md overflow-hidden p-10 text-center"
         >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-spider-blue/20 blur-[50px] pointer-events-none"></div>
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-spider-red/20 blur-[50px] pointer-events-none"></div>
-          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-spider-blue/20 text-spider-blue-bright ring-1 ring-spider-blue/40 shadow-[0_0_15px_rgba(0,168,255,0.4)]">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#22D3EE]/45 bg-[#22D3EE]/15 text-[#22D3EE] shadow-[0_0_24px_rgba(34,211,238,0.3)]">
             <CheckCircle2 className="h-9 w-9" />
           </span>
-          <h1 className="text-2xl font-bold text-spider-white mb-2 italic">
-            Registration Successful
+          <h1 className="font-display mb-2 text-2xl font-bold text-[#F8FAFC]">
+            Registration Confirmed
           </h1>
-          <p className="text-spider-muted mb-6">
-            You're registered for {event.title}. A confirmation has been
-            recorded.
+          <p className="mb-6 text-sm text-[#A1A1B5]">
+            You are registered for {event.title}. Your confirmation reference is saved below.
           </p>
-          <div className="rounded-xl border border-spider-blue/30 bg-spider-blue/10 px-4 py-3 mb-6 relative">
-            <p className="text-xs text-spider-blue-bright uppercase tracking-wide">
+          <div className="mb-6 rounded-2xl border border-[#5C49C6]/40 bg-[#1A1A64]/65 px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
               {regMode === "team" ? "Team ID" : "Registration ID"}
             </p>
-            <p className="font-mono text-lg font-semibold text-spider-white">
-              {success}
-            </p>
+            <p className="mt-1 font-mono text-lg font-semibold text-[#F8FAFC]">{success}</p>
           </div>
-          <Link to={`/event/${slug}`} className="btn-outline w-full justify-center">
-            Back to event
+          <Link to={`/event/${slug}`} className="btn btn-outline w-full justify-center">
+            Back to Event
           </Link>
         </motion.div>
       </section>
@@ -213,53 +195,78 @@ export default function EventRegister() {
 
   const dateObj = event.date ? new Date(event.date) : null;
   const displayTime =
-    [event.start_time?.slice(0, 5), event.end_time?.slice(0, 5)]
-      .filter(Boolean)
-      .join(" - ") || "TBD";
+    [event.start_time?.slice(0, 5), event.end_time?.slice(0, 5)].filter(Boolean).join(" - ") || "TBD";
 
-  const renderMemberForm = (member, index, isTeam = false) => {
-    return (
-      <div key={index} className="space-y-5">
-        <div className="grid gap-5 sm:grid-cols-2">
-          {registrationFields.map((field) => (
-            <div key={field.key}>
-              <label className="label">{field.label}{field.required && <span className="text-spider-red"> *</span>}</label>
-              {field.custom && field.type === "select" ? (
-                <select
-                  value={member.custom_fields?.[field.key] || ""}
-                  onChange={(e) => handleCustomFieldChange(index, field.key, e.target.value, isTeam)}
-                  className="input"
-                  required={field.required}
-                >
-                  <option value="" disabled>Select {field.label}</option>
-                  {(field.options || "").split(",").map((option) => option.trim()).filter(Boolean).map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              ) : field.key === "academic_year" ? (
-                <select
-                  value={member[field.key] || ""}
-                  onChange={(e) => isTeam ? handleMemberChange(index, field.key, e.target.value) : handleIndivChange({ target: { name: field.key, value: e.target.value } })}
-                  className="input"
-                  required={field.required}
-                >
-                  <option value="" disabled>Select year</option>
-                  {YEAR_OPTIONS.map((year) => <option key={year} value={year}>{year}</option>)}
-                </select>
-              ) : (
-                <input
-                  type={field.key === "email" ? "email" : field.type === "url" ? "url" : "text"}
-                  value={field.custom ? member.custom_fields?.[field.key] || "" : member[field.key] || ""}
-                  onChange={(e) => field.custom ? handleCustomFieldChange(index, field.key, e.target.value, isTeam) : isTeam ? handleMemberChange(index, field.key, e.target.value) : handleIndivChange({ target: { name: field.key, value: e.target.value } })}
-                  className="input"
-                  placeholder={field.label}
-                  required={field.required}
-                />
-              )}
-            </div>
-          ))}
-        </div>
+  const renderMemberForm = (member, index, isTeam = false) => (
+    <div key={index} className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        {registrationFields.map((field) => (
+          <div key={field.key}>
+            <label className="label">
+              {field.label}
+              {field.required && <span className="text-[#F43F75]"> *</span>}
+            </label>
+            {field.custom && field.type === "select" ? (
+              <select
+                value={member.custom_fields?.[field.key] || ""}
+                onChange={(e) => handleCustomFieldChange(index, field.key, e.target.value, isTeam)}
+                className="input"
+                required={field.required}
+              >
+                <option value="" disabled>
+                  Select {field.label}
+                </option>
+                {(field.options || "")
+                  .split(",")
+                  .map((option) => option.trim())
+                  .filter(Boolean)
+                  .map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+              </select>
+            ) : field.key === "academic_year" ? (
+              <select
+                value={member[field.key] || ""}
+                onChange={(e) =>
+                  isTeam
+                    ? handleMemberChange(index, field.key, e.target.value)
+                    : handleIndivChange({ target: { name: field.key, value: e.target.value } })
+                }
+                className="input"
+                required={field.required}
+              >
+                <option value="" disabled>
+                  Select year
+                </option>
+                {YEAR_OPTIONS.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type={field.key === "email" ? "email" : field.type === "url" ? "url" : "text"}
+                value={field.custom ? member.custom_fields?.[field.key] || "" : member[field.key] || ""}
+                onChange={(e) =>
+                  field.custom
+                    ? handleCustomFieldChange(index, field.key, e.target.value, isTeam)
+                    : isTeam
+                      ? handleMemberChange(index, field.key, e.target.value)
+                      : handleIndivChange({ target: { name: field.key, value: e.target.value } })
+                }
+                className="input"
+                placeholder={field.label}
+                required={field.required}
+              />
+            )}
+          </div>
+        ))}
       </div>
-    );
-  };
+    </div>
+  );
 
   return (
     <>
@@ -268,92 +275,88 @@ export default function EventRegister() {
         description={`Register for ${event.title} hosted by CTUG Association.`}
       />
 
-      <section className="container-page py-14 relative">
+      <section className="container-page py-14 lg:py-20">
         <Link
           to={`/event/${slug}`}
-          className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-spider-muted hover:text-spider-blue-bright transition-colors"
+          className="mb-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1A1B5] hover:text-[#22D3EE] transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to event
+          <ArrowLeft className="h-4 w-4" /> Back to Event
         </Link>
 
-        <div className="grid gap-10 lg:grid-cols-5 relative z-10">
+        <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <div className="card p-6 border-t-2 border-t-spider-red">
-              <h3 className="mb-4 text-xs font-semibold uppercase tracking-wide text-spider-muted">
+            <div className="nexus-card border-t-2 border-t-[#22D3EE] p-7">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#22D3EE]">
                 Registration Summary
               </h3>
-              <h2 className="text-lg font-semibold text-spider-white mb-4 italic">
-                {event.title}
-              </h2>
-              <ul className="space-y-3 text-sm text-spider-muted">
-                <li className="flex items-center gap-2.5">
-                  <Calendar className="h-4 w-4 text-spider-blue-bright" />
+              <h2 className="font-display mb-5 text-2xl font-bold text-[#F8FAFC]">{event.title}</h2>
+              <ul className="space-y-3.5 text-sm text-[#A1A1B5]">
+                <li className="flex items-center gap-3">
+                  <Calendar className="h-4 w-4 text-[#22D3EE]" />
                   {dateObj
-                    ? dateObj.toLocaleDateString(undefined, {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })
+                    ? dateObj.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })
                     : "Date TBD"}
                 </li>
-                <li className="flex items-center gap-2.5">
-                  <Clock className="h-4 w-4 text-spider-blue-bright" /> {displayTime}
+                <li className="flex items-center gap-3">
+                  <Clock className="h-4 w-4 text-[#22D3EE]" /> {displayTime}
                 </li>
-                <li className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-spider-blue-bright" />{" "}
-                  {event.venue || "TBD"}
+                <li className="flex items-center gap-3">
+                  <MapPin className="h-4 w-4 text-[#22D3EE]" /> {event.venue || "TBD"}
                 </li>
               </ul>
 
               {event.registration_instructions && (
-                <div className="mt-6 p-4 rounded-xl bg-spider-blue/10 border border-spider-blue/30 text-spider-white text-sm">
-                  <strong className="block text-spider-blue-bright mb-1 italic">
-                    Instructions:
+                <div className="mt-6 rounded-2xl border border-[#5C49C6]/40 bg-[#1A1A64]/60 p-4 text-sm text-[#F8FAFC]">
+                  <strong className="mb-1 block text-xs uppercase tracking-wider text-[#22D3EE]">
+                    Instructions
                   </strong>
-                  {event.registration_instructions}
+                  <p className="text-[#A1A1B5]">{event.registration_instructions}</p>
                 </div>
               )}
             </div>
           </div>
 
           <div className="lg:col-span-3">
-            <form onSubmit={handleSubmit} className="card p-6 sm:p-8 border-t-2 border-t-spider-blue">
-              <div className="flex items-center justify-between mb-8">
-                <h1 className="text-xl font-bold text-spider-white italic">
-                  Event Registration
-                </h1>
+            <form onSubmit={handleSubmit} className="nexus-card border-t-2 border-t-[#F43F75] p-6 sm:p-8">
+              <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                <h1 className="font-display text-2xl font-bold text-[#F8FAFC]">Event Registration</h1>
 
                 {event.registration_type === "both" && (
-                  <div className="flex p-1 bg-spider-black/50 border border-spider-blue/20 rounded-xl">
+                  <div className="flex rounded-xl border border-[#5C49C6]/35 bg-[#0B0930]/75 p-1">
                     <button
                       type="button"
                       onClick={() => setRegMode("individual")}
-                      className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-colors ${regMode === "individual" ? "bg-spider-blue/20 text-spider-white shadow-[0_0_10px_rgba(0,87,184,0.3)] border border-spider-blue" : "text-spider-muted hover:text-spider-white"}`}
+                      className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
+                        regMode === "individual"
+                          ? "bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_12px_rgba(34,211,238,0.2)]"
+                          : "text-[#A1A1B5] hover:text-[#F8FAFC]"
+                      }`}
                     >
-                      <User className="w-4 h-4 inline mr-1.5 -mt-0.5" />{" "}
-                      Individual
+                      <User className="mr-1.5 -mt-0.5 inline h-3.5 w-3.5" /> Individual
                     </button>
                     <button
                       type="button"
                       onClick={() => setRegMode("team")}
-                      className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-colors ${regMode === "team" ? "bg-spider-blue/20 text-spider-white shadow-[0_0_10px_rgba(0,87,184,0.3)] border border-spider-blue" : "text-spider-muted hover:text-spider-white"}`}
+                      className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
+                        regMode === "team"
+                          ? "bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_12px_rgba(34,211,238,0.2)]"
+                          : "text-[#A1A1B5] hover:text-[#F8FAFC]"
+                      }`}
                     >
-                      <Users className="w-4 h-4 inline mr-1.5 -mt-0.5" /> Team
+                      <Users className="mr-1.5 -mt-0.5 inline h-3.5 w-3.5" /> Team
                     </button>
                   </div>
                 )}
               </div>
 
               {submitError && (
-                <div className="rounded-xl bg-spider-red/20 px-4 py-3 text-sm text-spider-red border border-spider-red/30 mb-6">
+                <div className="mb-6 rounded-xl border border-[#F43F75]/45 bg-[#F43F75]/15 px-4 py-3 text-sm text-[#F8FAFC]">
                   {submitError}
                 </div>
               )}
 
               {regMode === "individual" ? (
-                <div className="space-y-6">
-                  {renderMemberForm(form, 0, false)}
-                </div>
+                <div className="space-y-6">{renderMemberForm(form, 0, false)}</div>
               ) : (
                 <div className="space-y-8">
                   <div>
@@ -362,25 +365,20 @@ export default function EventRegister() {
                       value={teamName}
                       onChange={(e) => setTeamName(e.target.value)}
                       className="input"
-                      placeholder="Awesome Coders"
+                      placeholder="Enter your team name"
                       required
                     />
                   </div>
 
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-spider-blue/20 pb-4">
-                      <h3 className="font-semibold text-spider-white flex items-center gap-2">
-                        <Users className="w-5 h-5 text-spider-blue-bright" />
-                        Team Members ({members.length}/
-                        {event.max_team_size || 4})
+                    <div className="flex items-center justify-between border-b border-[#5C49C6]/25 pb-4">
+                      <h3 className="flex items-center gap-2 font-semibold text-[#F8FAFC]">
+                        <Users className="h-5 w-5 text-[#22D3EE]" />
+                        Team Members ({members.length}/{event.max_team_size || 4})
                       </h3>
                       {members.length < (event.max_team_size || 4) && (
-                        <button
-                          type="button"
-                          onClick={addMember}
-                          className="btn-outline text-sm py-1.5 px-3 flex items-center"
-                        >
-                          <Plus className="w-4 h-4 mr-1" /> Add Member
+                        <button type="button" onClick={addMember} className="btn btn-outline px-4 py-1.5 text-xs">
+                          <Plus className="h-4 w-4" /> Add Member
                         </button>
                       )}
                     </div>
@@ -388,25 +386,23 @@ export default function EventRegister() {
                     {members.map((member, index) => (
                       <div
                         key={index}
-                        className="bg-spider-navy border border-spider-blue/20 rounded-xl p-5 relative"
+                        className="rounded-2xl border border-[#5C49C6]/35 bg-[#0B0930]/65 p-5"
                       >
-                        <div className="flex items-center justify-between mb-5 pb-3 border-b border-spider-blue/10">
+                        <div className="mb-5 flex items-center justify-between border-b border-[#5C49C6]/20 pb-3">
                           <div className="flex items-center gap-3">
-                            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-spider-blue/20 text-spider-blue-bright border border-spider-blue/40 text-xs font-bold">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#22D3EE]/40 bg-[#1A1A64] text-xs font-bold text-[#22D3EE]">
                               {index + 1}
                             </span>
-                            <span className="font-medium text-spider-white">
-                              Member {index + 1}
-                            </span>
+                            <span className="font-medium text-[#F8FAFC]">Member {index + 1}</span>
                             {member.is_team_leader ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-spider-red/20 text-spider-red border border-spider-red/30 shadow-[0_0_5px_rgba(225,6,0,0.3)]">
+                              <span className="rounded-full border border-[#F43F75]/50 bg-[#F43F75]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F8FAFC]">
                                 Leader
                               </span>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => setLeader(index)}
-                                className="text-xs text-spider-blue-bright hover:text-spider-white underline underline-offset-2 transition-colors"
+                                className="text-xs text-[#22D3EE] underline underline-offset-2 hover:text-[#F8FAFC]"
                               >
                                 Set as Leader
                               </button>
@@ -416,31 +412,26 @@ export default function EventRegister() {
                             <button
                               type="button"
                               onClick={() => removeMember(index)}
-                              className="text-spider-red hover:text-red-400 p-1 rounded hover:bg-spider-red/10 transition-colors"
+                              className="rounded-lg p-1.5 text-[#F43F75] hover:bg-[#F43F75]/15"
+                              aria-label={`Remove member ${index + 1}`}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="h-4 w-4" />
                             </button>
                           )}
                         </div>
 
                         {renderMemberForm(member, index, true)}
-
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-              <div className="mt-10">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="btn-primary w-full py-3"
-                >
+              <div className="mt-8">
+                <button type="submit" disabled={submitting} className="btn btn-pink w-full py-3.5">
                   {submitting ? (
                     <>
-                      <Loader2 className="h-5 w-5 animate-spin mr-2 inline" />{" "}
-                      Submitting Registration...
+                      <Loader2 className="h-4 w-4 animate-spin" /> Submitting Registration...
                     </>
                   ) : regMode === "team" ? (
                     "Register Team"

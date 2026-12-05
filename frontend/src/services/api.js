@@ -15,6 +15,9 @@ function authHeaders() {
 
 function friendlyErrorMessage(message, status) {
   const text = String(message || "");
+  if (status === 429) {
+    return "Too many requests. Please wait a moment and try again.";
+  }
   if (/events_slug_key|duplicate key value|slug already exists/i.test(text)) {
     return "That URL slug is already being used. Please choose a different slug.";
   }

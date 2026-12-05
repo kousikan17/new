@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
-import { Image as ImageIcon, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Image as ImageIcon, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import GalleryCard from "../../components/public/GalleryCard";
 import Loader from "../../components/public/Loader";
 import ErrorState from "../../components/public/ErrorState";
 import EmptyState from "../../components/public/EmptyState";
+import Modal from "../../components/public/Modal";
 import SEO from "../../components/public/SEO";
+import { AmbientGlow, CosmicGrid } from "../../components/public/CosmicBackdrop";
 import { publicApi, resolveImageUrl } from "../../services/api";
 
 const CATEGORIES = ["All", "Events", "Workshops", "Competitions", "Team", "Activities"];
 
 export default function Gallery() {
+  const prefersReducedMotion = useReducedMotion();
   const [items, setItems] = useState([]);
   const [category, setCategory] = useState("All");
   const [loading, setLoading] = useState(true);
@@ -33,50 +36,66 @@ export default function Gallery() {
     <>
       <SEO title="Gallery" description="Browse photos from CTUG Association events, workshops, and competitions." />
 
-      <section className="relative overflow-hidden bg-spider-navy py-24 lg:py-40 text-center border-b border-spider-blue/20">
+      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-14 text-center sm:pt-24 sm:pb-16">
+        <CosmicGrid />
+        <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
+        <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
+
         <div className="container-page relative z-10 flex flex-col items-center">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+            <Sparkles className="h-3.5 w-3.5" /> Visual Archive
+          </span>
+          <motion.h1
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-[14vw] sm:text-[12vw] lg:text-[10vw] font-bold text-spider-white uppercase leading-[0.85] tracking-tighter"
+            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
           >
-            THE <br />
-            <span className="text-spider-blue-bright">ARCHIVE</span>
+            Community <span className="text-[#22D3EE]">Gallery</span>
           </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mt-10 max-w-xl text-lg text-spider-muted font-body uppercase tracking-widest font-semibold"
+            transition={{ delay: 0.08 }}
+            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
           >
-            Visual moments from our events
+            Moments captured from our hackathons, technical workshops, competitions, and community events.
           </motion.p>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-2.5">
+            {CATEGORIES.map((c) => {
+              const isActive = category === c;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCategory(c)}
+                  className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
+                    isActive
+                      ? "border-[#22D3EE] bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_18px_rgba(34,211,238,0.28)]"
+                      : "border-[#5C49C6]/35 bg-[#0B0930]/60 text-[#A1A1B5] hover:border-[#22D3EE]/50 hover:text-[#F8FAFC]"
+                  }`}
+                >
+                  {c}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="container-page py-16 lg:py-24">
-        <div className="mb-16 flex flex-wrap justify-center gap-3">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(c)}
-              className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${
-                category === c ? "bg-spider-blue text-spider-white border border-spider-blue-bright shadow-[0_0_15px_rgba(0,168,255,0.4)]" : "bg-spider-blue/5 text-spider-muted border border-transparent hover:bg-spider-blue/10 hover:border-spider-blue/30 hover:text-spider-white"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-
+      <section className="container-page py-16 lg:py-20">
         {loading ? (
           <Loader label="Loading gallery..." />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : items.length === 0 ? (
-          <EmptyState icon={ImageIcon} title="No photos yet" message="There are no photos in this category yet." />
+          <EmptyState
+            icon={ImageIcon}
+            title="No photos yet"
+            message="There are no photos in this category yet."
+          />
         ) : (
-          <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6">
+          <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 xl:columns-4">
             {items.map((item, i) => (
               <GalleryCard key={item.id} item={item} index={i} onClick={setActive} />
             ))}
@@ -84,34 +103,32 @@ export default function Gallery() {
         )}
       </section>
 
-      <AnimatePresence>
+      <Modal
+        open={Boolean(active)}
+        onClose={() => setActive(null)}
+        ariaLabel={active?.title || "Gallery photo preview"}
+        className="max-w-4xl"
+      >
         {active && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-spider-navy/95 p-4 backdrop-blur-md"
-            onClick={() => setActive(null)}
-          >
-            <button className="absolute top-6 right-6 p-4 rounded-full bg-spider-blue/10 border border-spider-blue/30 text-spider-white hover:bg-spider-blue hover:shadow-[0_0_20px_rgba(0,168,255,0.4)] transition-all z-10" onClick={() => setActive(null)}>
-              <X className="w-6 h-6" />
-            </button>
-            <motion.div 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()} 
-              className="relative max-h-[90vh] max-w-6xl w-full flex flex-col items-center justify-center overflow-hidden"
-            >
-              <img src={resolveImageUrl(active.image_url)} alt={active.title} className="max-h-[75vh] w-auto object-contain rounded-xl border border-spider-blue/30 shadow-[0_0_40px_rgba(0,87,184,0.3)]" />
-              <div className="mt-8 text-center max-w-xl mx-auto">
-                <span className="badge bg-spider-blue/10 border-spider-blue/30 text-spider-muted mb-4 uppercase tracking-widest text-[10px] w-fit mx-auto font-bold">{active.category}</span>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-spider-white">{active.title}</h3>
-              </div>
-            </motion.div>
-          </motion.div>
+          <div className="p-6 sm:p-8 text-center">
+            <img
+              src={resolveImageUrl(active.image_url)}
+              alt={active.title || "Gallery photo"}
+              className="mx-auto max-h-[72vh] w-auto rounded-2xl border border-[#5C49C6]/40 object-contain"
+            />
+            <div className="mt-5">
+              {active.category && (
+                <span className="mb-2 inline-block rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+                  {active.category}
+                </span>
+              )}
+              <h3 className="font-display text-xl font-bold text-[#F8FAFC] sm:text-2xl">
+                {active.title}
+              </h3>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </Modal>
     </>
   );
 }

@@ -1,42 +1,73 @@
 import { Link } from "react-router-dom";
 import { Cpu, MapPin, Mail, Phone, Linkedin, Instagram, Github, Twitter, ArrowRight } from "lucide-react";
-import { WebBackground, WebCorner } from "./SpiderWebs";
+import { CosmicGrid, AmbientGlow } from "./CosmicBackdrop";
 
 const quickLinks = [
+  { label: "Home", to: "/" },
   { label: "About Us", to: "/about" },
   { label: "Events", to: "/events" },
   { label: "Activities", to: "/activities" },
   { label: "Team", to: "/team" },
   { label: "Achievements", to: "/achievements" },
-  { label: "Gallery", to: "/gallery" },
+];
+
+const resourceLinks = [
+  { label: "Event Gallery", to: "/gallery" },
+  { label: "Contact & Support", to: "/contact" },
+  { label: "Upcoming Hackathons", to: "/events" },
+  { label: "Technical Workshops", to: "/activities" },
 ];
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-spider-navy text-spider-muted border-t border-spider-blue/30 overflow-hidden shadow-[0_-20px_50px_rgba(0,87,184,0.1)]">
-      <WebBackground className="opacity-[0.03]" />
-      <WebCorner className="top-0 left-0 text-spider-blue" />
-      <div className="container-page relative grid gap-16 py-20 lg:py-32 md:grid-cols-2 lg:grid-cols-4 z-10">
-        <div className="md:col-span-2 lg:col-span-1">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-spider-blue/15 text-spider-blue-bright shadow-[0_0_15px_rgba(0,168,255,0.3)]">
-              <Cpu className="h-6 w-6" />
+    <footer className="relative overflow-hidden border-t border-[#5C49C6]/30 bg-[#0B0930] text-[#A1A1B5]">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/70 to-transparent"
+      />
+      <CosmicGrid className="opacity-20" />
+      <AmbientGlow color="purple" className="-bottom-32 left-1/4 h-72 w-72" />
+      <AmbientGlow color="blue" className="-top-24 right-1/4 h-64 w-64" />
+
+      <div className="container-page relative z-10 grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12 lg:py-20">
+        <div className="lg:col-span-4">
+          <Link to="/" className="inline-flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#5C49C6]/50 bg-gradient-to-br from-[#2C2A89] to-[#1A1A64] text-[#22D3EE] shadow-[0_0_20px_rgba(34,211,238,0.25)]">
+              <Cpu className="h-5 w-5" />
             </span>
-            <span className="font-display font-bold text-spider-white text-2xl uppercase tracking-tighter italic">CTUG</span>
+            <div>
+              <span className="font-display block text-xl font-bold tracking-tight text-[#F8FAFC]">
+                CTUG <span className="text-[#22D3EE]">Association</span>
+              </span>
+              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#A1A1B5]">
+                Where Code Meets Creativity
+              </span>
+            </div>
           </Link>
-          <p className="mt-6 text-base leading-relaxed font-body text-spider-muted">
-            The official technical association of CTUG Institute of Technology, building student skills through
-            workshops, hackathons, and industry engagement.
+
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#A1A1B5]">
+            The official technical association of CTUG Institute of Technology, empowering student innovators through
+            workshops, hackathons, engineering challenges, and industry collaboration.
           </p>
-          <div className="mt-8 flex gap-4">
-            {[Linkedin, Instagram, Github, Twitter].map((Icon, i) => (
+
+          <div className="mt-6 flex items-center gap-3">
+            {[
+              { Icon: Linkedin, label: "LinkedIn" },
+              { Icon: Instagram, label: "Instagram" },
+              { Icon: Github, label: "GitHub" },
+              { Icon: Twitter, label: "Twitter" },
+            ].map(({ Icon, label }) => (
               <a
-                key={i}
-                href="#"
-                aria-label="Social link"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-spider-black/50 text-spider-light-gray hover:bg-spider-red hover:text-spider-white hover:shadow-[0_0_15px_rgba(225,6,0,0.5)] transition-all border border-spider-blue/20"
+                key={label}
+                href="#top"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                aria-label={`${label} — CTUG Association`}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C49C6]/35 bg-[#1A1A64]/55 text-[#A1A1B5] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#22D3EE] hover:bg-[#2C2A89] hover:text-[#22D3EE] hover:shadow-[0_0_16px_rgba(34,211,238,0.28)]"
               >
                 <Icon className="h-4 w-4" />
               </a>
@@ -44,12 +75,14 @@ export default function Footer() {
           </div>
         </div>
 
-        <div>
-          <h4 className="mb-6 font-display text-xl font-bold uppercase tracking-tight text-spider-white italic">Quick Links</h4>
-          <ul className="space-y-4 text-base font-body">
+        <div className="lg:col-span-2">
+          <h4 className="font-display mb-5 text-sm font-bold uppercase tracking-[0.16em] text-[#F8FAFC]">
+            Navigation
+          </h4>
+          <ul className="space-y-3 text-sm">
             {quickLinks.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="text-spider-muted hover:text-spider-blue-bright transition-colors">
+              <li key={l.label}>
+                <Link to={l.to} className="text-[#A1A1B5] transition-colors hover:text-[#22D3EE]">
                   {l.label}
                 </Link>
               </li>
@@ -57,43 +90,55 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div>
-          <h4 className="mb-6 font-display text-xl font-bold uppercase tracking-tight text-spider-white italic">Contact</h4>
-          <ul className="space-y-4 text-base font-body text-spider-muted">
-            <li className="flex items-start gap-4">
-              <MapPin className="h-5 w-5 mt-1 shrink-0 text-spider-red drop-shadow-[0_0_5px_rgba(225,6,0,0.5)]" />
-              <span className="leading-relaxed">Department of Computer Science, CTUG Institute of Technology, Campus Road, City — 400001</span>
+        <div className="lg:col-span-3">
+          <h4 className="font-display mb-5 text-sm font-bold uppercase tracking-[0.16em] text-[#F8FAFC]">
+            Resources
+          </h4>
+          <ul className="space-y-3 text-sm">
+            {resourceLinks.map((l) => (
+              <li key={l.label}>
+                <Link to={l.to} className="text-[#A1A1B5] transition-colors hover:text-[#22D3EE]">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-3">
+          <h4 className="font-display mb-5 text-sm font-bold uppercase tracking-[0.16em] text-[#F8FAFC]">
+            Connect
+          </h4>
+          <ul className="space-y-3.5 text-sm text-[#A1A1B5]">
+            <li className="flex items-start gap-3">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#22D3EE]" />
+              <span className="leading-relaxed">
+                Department of Computer Science, CTUG Institute of Technology, Campus Road, City — 400001
+              </span>
             </li>
-            <li className="flex items-center gap-4">
-              <Mail className="h-5 w-5 shrink-0 text-spider-blue-bright drop-shadow-[0_0_5px_rgba(0,168,255,0.5)]" />
-              <a href="mailto:association@ctugassociation.org" className="hover:text-spider-blue-bright transition-colors">
+            <li className="flex items-center gap-3">
+              <Mail className="h-4 w-4 shrink-0 text-[#22D3EE]" />
+              <a href="mailto:association@ctugassociation.org" className="transition-colors hover:text-[#22D3EE]">
                 association@ctugassociation.org
               </a>
             </li>
-            <li className="flex items-center gap-4">
-              <Phone className="h-5 w-5 shrink-0 text-spider-blue-bright drop-shadow-[0_0_5px_rgba(0,168,255,0.5)]" />
-              <a href="tel:+910000000000" className="hover:text-spider-blue-bright transition-colors">
+            <li className="flex items-center gap-3">
+              <Phone className="h-4 w-4 shrink-0 text-[#22D3EE]" />
+              <a href="tel:+910000000000" className="transition-colors hover:text-[#22D3EE]">
                 +91 00000 00000
               </a>
             </li>
           </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-6 font-display text-xl font-bold uppercase tracking-tight text-spider-white italic">Stay Updated</h4>
-          <p className="text-base text-spider-muted mb-8 font-body">
-            Follow our events page for the latest workshops, hackathons and seminars.
-          </p>
-          <Link to="/events" className="btn-primary w-full">
-            Explore Events <ArrowRight className="h-5 w-5 ml-2" />
+          <Link to="/events" className="btn btn-pink mt-6 w-full py-2.5 text-xs">
+            Explore Events <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
 
-      <div className="relative border-t border-spider-blue/20 bg-spider-black">
-        <div className="container-page flex flex-col sm:flex-row items-center justify-between gap-4 py-8 text-sm font-semibold uppercase tracking-widest text-spider-light-gray/50">
+      <div className="relative z-10 border-t border-[#5C49C6]/25 bg-[#080624]/85">
+        <div className="container-page flex flex-col items-center justify-between gap-3 py-6 text-xs text-[#A1A1B5]/80 sm:flex-row">
           <p>© {year} CTUG Association. All rights reserved.</p>
-          <p>Built by students, for students.</p>
+          <p className="font-medium text-[#A1A1B5]">CTUG Institute of Technology — Where Code Meets Creativity.</p>
         </div>
       </div>
     </footer>
