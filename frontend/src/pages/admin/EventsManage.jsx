@@ -139,13 +139,17 @@ export default function EventsManage() {
       // administrators do not manage them from this form.
       delete payload.slug;
       
-      // Clean up empty fields
+      // Clean up empty nullable fields
+      if (!payload.date) payload.date = null;
       if (!payload.registration_start_date) payload.registration_start_date = null;
       if (!payload.registration_end_date) payload.registration_end_date = null;
       if (payload.maximum_participants === "") payload.maximum_participants = null;
       if (!payload.start_time) payload.start_time = null;
       if (!payload.end_time) payload.end_time = null;
-      if (payload.parent_event_id === "") payload.parent_event_id = null;
+      if (!payload.category_id) payload.category_id = null;
+      if (!payload.parent_event_id) payload.parent_event_id = null;
+      payload.display_order = Number(payload.display_order) || 0;
+      payload.max_team_size = Number(payload.max_team_size) || 4;
       
       // We are no longer using 'category' for parent mapping
       delete payload.category;
@@ -185,8 +189,8 @@ export default function EventsManage() {
       showToast("Event deleted", "success");
       setDeleting(null);
       load();
-    } catch {
-      showToast("Failed to delete event.", "error");
+    } catch (err) {
+      showToast(err.response?.data?.message || "Failed to delete event.", "error");
     } finally {
       setDeleteBusy(false);
     }
@@ -197,8 +201,8 @@ export default function EventsManage() {
       await adminApi.duplicateEvent(row.id);
       showToast("Event duplicated", "success");
       load();
-    } catch {
-      showToast("Failed to duplicate event.", "error");
+    } catch (err) {
+      showToast(err.response?.data?.message || "Failed to duplicate event.", "error");
     }
   };
 

@@ -63,9 +63,9 @@ export default function App() {
         <Route path={ADMIN_PATH} element={<AdminLayout basePath={ADMIN_PATH} />}>
           <Route index element={<Dashboard />} />
           <Route path="events" element={<EventsManage />} />
-          <Route path="parent-events" element={<ParentEventsManage />} />
-          <Route path="parent-events/add" element={<ParentEventForm />} />
-          <Route path="parent-events/edit/:id" element={<ParentEventForm />} />
+          <Route path="parent-events" element={<ParentEventsManage basePath={ADMIN_PATH} />} />
+          <Route path="parent-events/add" element={<ParentEventForm basePath={ADMIN_PATH} />} />
+          <Route path="parent-events/edit/:id" element={<ParentEventForm basePath={ADMIN_PATH} />} />
           <Route path="categories" element={<EventCategoriesManage />} />
           <Route path="activities" element={<ActivitiesManage />} />
           <Route path="faculty" element={<FacultyManage />} />

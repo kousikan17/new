@@ -31,11 +31,11 @@ export default function Messages() {
 
   const openMessage = async (msg) => {
     setViewing(msg);
-    if (!msg.isRead) {
+    if (msg.status !== "read") {
       try {
         await adminApi.markMessageRead(msg.id, true);
-        setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, isRead: true } : m)));
-        setViewing((v) => (v && v.id === msg.id ? { ...v, isRead: true } : v));
+        setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, status: "read" } : m)));
+        setViewing((v) => (v && v.id === msg.id ? { ...v, status: "read" } : v));
       } catch {
         /* non-critical */
       }
@@ -44,10 +44,11 @@ export default function Messages() {
 
   const toggleRead = async (msg) => {
     try {
-      const nextRead = !msg.isRead;
+      const nextRead = msg.status !== "read";
+      const nextStatus = nextRead ? "read" : "unread";
       await adminApi.markMessageRead(msg.id, nextRead);
-      setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, isRead: nextRead } : m)));
-      setViewing((v) => (v && v.id === msg.id ? { ...v, isRead: nextRead } : v));
+      setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, status: nextStatus } : m)));
+      setViewing((v) => (v && v.id === msg.id ? { ...v, status: nextStatus } : v));
       showToast(nextRead ? "Marked as read" : "Marked as unread", "success");
     } catch {
       showToast("Failed to update message.", "error");
@@ -73,12 +74,12 @@ export default function Messages() {
       key: "status",
       label: "",
       render: (row) =>
-        row.isRead ? <MailOpen className="h-4 w-4 text-navy-300" /> : <Mail className="h-4 w-4 text-royal-400" />,
+        row.status === "read" ? <MailOpen className="h-4 w-4 text-navy-300" /> : <Mail className="h-4 w-4 text-royal-400" />,
     },
     { key: "name", label: "Name" },
     { key: "email", label: "Email" },
     { key: "subject", label: "Subject" },
-    { key: "createdAt", label: "Date", render: (row) => new Date(row.createdAt).toLocaleDateString() },
+    { key: "created_at", label: "Date", render: (row) => new Date(row.created_at).toLocaleDateString() },
   ];
 
   if (loading) return <Loader label="Loading messages..." />;
@@ -111,13 +112,13 @@ export default function Messages() {
                 onClick={() => toggleRead(viewing)}
                 className="flex shrink-0 items-center gap-1.5 rounded-lg bg-navy-50 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-navy-100"
               >
-                {viewing.isRead ? <RotateCcw className="h-3.5 w-3.5" /> : <MailOpen className="h-3.5 w-3.5" />}
-                {viewing.isRead ? "Mark unread" : "Mark read"}
+                {viewing.status === "read" ? <RotateCcw className="h-3.5 w-3.5" /> : <MailOpen className="h-3.5 w-3.5" />}
+                {viewing.status === "read" ? "Mark unread" : "Mark read"}
               </button>
             </div>
             <p className="mb-4 text-xs text-navy-400">
               From {viewing.name} ({viewing.email}) {viewing.phone && `· ${viewing.phone}`} ·{" "}
-              {new Date(viewing.createdAt).toLocaleString()}
+              {new Date(viewing.created_at).toLocaleString()}
             </p>
             <p className="whitespace-pre-line text-sm text-navy-700 leading-relaxed">{viewing.message}</p>
           </div>

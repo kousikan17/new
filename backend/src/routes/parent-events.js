@@ -1,12 +1,10 @@
 const express = require("express");
 const { requireToken } = require("../middleware/auth");
-const { createClient } = require("@supabase/supabase-js");
+const { supabase } = require("../lib/supabase");
+const { deleteStorageFile } = require("../lib/storage");
+const { normalizeSlug } = require("../lib/slug");
 
 const router = express.Router();
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SECRET_KEY
-);
 
 // Get all parent events (public)
 router.get("/", async (req, res, next) => {
@@ -37,7 +35,7 @@ router.get("/:idOrSlug", async (req, res, next) => {
     }
 
     const { data, error } = await query.single();
-    if (error) throw error;
+    if (error || !data) return res.status(404).json({ success: false, message: "Parent Event not found." });
 
     // Fetch child events
     const { data: children, error: childError } = await supabase.from("events")
@@ -59,14 +57,24 @@ router.get("/:idOrSlug", async (req, res, next) => {
 // Create parent event (Admin)
 router.post("/", requireToken, async (req, res, next) => {
   try {
-    const { title, slug, image } = req.body;
+    const title = String(req.body.title || "").trim();
+    const slug = normalizeSlug(req.body.slug || title);
+    const image = req.body.image || null;
+    if (!title || !slug) {
+      return res.status(400).json({ success: false, message: "Title and valid slug are required." });
+    }
     const { data, error } = await supabase
       .from("parent_events")
       .insert([{ title, slug, image }])
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      if (error.code === "23505") {
+        return res.status(409).json({ success: false, message: "A parent event with this slug already exists." });
+      }
+      throw error;
+    }
     res.json({ success: true, data, message: "Parent Event created successfully." });
   } catch (error) {
     next(error);
@@ -77,16 +85,38 @@ router.post("/", requireToken, async (req, res, next) => {
 router.put("/:id", requireToken, async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { title, slug, image } = req.body;
-    
+    const { data: oldRecord } = await supabase.from("parent_events").select("image").eq("id", id).single();
+    if (!oldRecord) {
+      return res.status(404).json({ success: false, message: "Parent Event not found." });
+    }
+
+    const updates = { updated_at: new Date().toISOString() };
+    if (req.body.title !== undefined) updates.title = String(req.body.title).trim();
+    if (req.body.slug !== undefined) {
+      const slug = normalizeSlug(req.body.slug);
+      if (!slug) return res.status(400).json({ success: false, message: "Valid slug is required." });
+      updates.slug = slug;
+    }
+    if (req.body.image !== undefined) updates.image = req.body.image || null;
+
     const { data, error } = await supabase
       .from("parent_events")
-      .update({ title, slug, image, updated_at: new Date().toISOString() })
+      .update(updates)
       .eq("id", id)
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      if (error.code === "23505") {
+        return res.status(409).json({ success: false, message: "A parent event with this slug already exists." });
+      }
+      throw error;
+    }
+
+    if (oldRecord.image && updates.image !== undefined && oldRecord.image !== updates.image) {
+      await deleteStorageFile(oldRecord.image);
+    }
+
     res.json({ success: true, data, message: "Parent Event updated successfully." });
   } catch (error) {
     next(error);
@@ -114,12 +144,15 @@ router.delete("/:id", requireToken, async (req, res, next) => {
       });
     }
 
+    const { data: oldRecord } = await supabase.from("parent_events").select("image").eq("id", id).single();
+
     const { error } = await supabase
       .from("parent_events")
       .delete()
       .eq("id", id);
 
     if (error) throw error;
+    if (oldRecord?.image) await deleteStorageFile(oldRecord.image);
     res.json({ success: true, message: "Parent Event deleted successfully." });
   } catch (error) {
     next(error);

@@ -19,7 +19,7 @@ const PAGE_LABELS = {
   gallery: "Gallery",
 };
 
-const emptyForm = { title: "", subtitle: "", description: "", image: "", buttonText: "", buttonUrl: "", active: true };
+const emptyForm = { heading: "", subtitle: "", description: "", image: "", cta_text: "", cta_url: "", active: true };
 
 export default function PagesManage() {
   const [pages, setPages] = useState([]);
@@ -38,7 +38,7 @@ export default function PagesManage() {
     adminApi
       .getPages()
       .then((res) => setPages(res.data.data))
-      .catch(() => setError("Failed to load page content. Make sure the Apps Script deployment includes the Pages CMS actions."))
+      .catch(() => setError("Failed to load page content."))
       .finally(() => setLoading(false));
   };
 
@@ -47,13 +47,13 @@ export default function PagesManage() {
   const openEdit = (page) => {
     setEditing(page);
     setForm({
-      title: page.title || "",
+      heading: page.heading || "",
       subtitle: page.subtitle || "",
       description: page.description || "",
       image: page.image || "",
-      buttonText: page.buttonText || "",
-      buttonUrl: page.buttonUrl || "",
-      active: page.active,
+      cta_text: page.cta_text || "",
+      cta_url: page.cta_url || "",
+      active: page.active ?? true,
     });
   };
 
@@ -66,7 +66,7 @@ export default function PagesManage() {
     e.preventDefault();
     setSaving(true);
     try {
-      await adminApi.updatePage(editing.id, { ...form, imageUrl: form.image });
+      await adminApi.updatePage(editing.id, form);
       showToast("Page content updated", "success");
       setEditing(null);
       load();
@@ -88,8 +88,8 @@ export default function PagesManage() {
   };
 
   const columns = [
-    { key: "id", label: "Section", render: (row) => <span className="font-medium text-navy-800">{PAGE_LABELS[row.id] || row.id}</span> },
-    { key: "title", label: "Title", render: (row) => row.title || <span className="text-slate-500">—</span> },
+    { key: "slug", label: "Section", render: (row) => <span className="font-medium text-navy-800">{PAGE_LABELS[row.slug] || row.slug}</span> },
+    { key: "heading", label: "Heading", render: (row) => row.heading || <span className="text-slate-500">—</span> },
     {
       key: "active",
       label: "Status",
@@ -138,13 +138,13 @@ export default function PagesManage() {
 
       <Modal open={!!editing} onClose={() => setEditing(null)} className="max-w-2xl">
         <form onSubmit={handleSubmit} className="max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-5">
-          <h2 className="text-lg font-bold text-navy-900">Edit {editing && (PAGE_LABELS[editing.id] || editing.id)} Content</h2>
+          <h2 className="text-lg font-bold text-navy-900">Edit {editing && (PAGE_LABELS[editing.slug] || editing.slug)} Content</h2>
 
           <ImageUploadField label="Section Image (optional)" category="Gallery" value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} />
 
           <div>
-            <label className="label">Title</label>
-            <input name="title" value={form.title} onChange={handleChange} className="input" />
+            <label className="label">Heading</label>
+            <input name="heading" value={form.heading} onChange={handleChange} className="input" />
           </div>
           <div>
             <label className="label">Subtitle</label>
@@ -157,11 +157,11 @@ export default function PagesManage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label">Button Text (optional)</label>
-              <input name="buttonText" value={form.buttonText} onChange={handleChange} className="input" />
+              <input name="cta_text" value={form.cta_text} onChange={handleChange} className="input" />
             </div>
             <div>
               <label className="label">Button Link (optional)</label>
-              <input name="buttonUrl" value={form.buttonUrl} onChange={handleChange} className="input" placeholder="/events" />
+              <input name="cta_url" value={form.cta_url} onChange={handleChange} className="input" placeholder="/events" />
             </div>
           </div>
           <label className="flex items-center gap-3 rounded-xl bg-navy-50 px-4 py-3">

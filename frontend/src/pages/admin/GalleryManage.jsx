@@ -10,7 +10,7 @@ import { adminApi, resolveImageUrl } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 
 const CATEGORIES = ["Events", "Workshops", "Competitions", "Team", "Activities"];
-const emptyForm = { title: "", category: CATEGORIES[0], imageUrl: "", description: "", active: true };
+const emptyForm = { title: "", category: CATEGORIES[0], image_url: "", active: true };
 
 export default function GalleryManage() {
   const [items, setItems] = useState([]);
@@ -46,13 +46,18 @@ export default function GalleryManage() {
 
   const openEdit = (item) => {
     setEditing(item);
-    setForm({ title: item.title, category: item.category, imageUrl: item.image, description: item.description || "", active: item.active });
+    setForm({
+      title: item.title || "",
+      category: item.category || CATEGORIES[0],
+      image_url: item.image_url || "",
+      active: item.active ?? true,
+    });
     setModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.imageUrl) {
+    if (!form.image_url) {
       showToast("Please provide an image URL.", "error");
       return;
     }
@@ -116,7 +121,7 @@ export default function GalleryManage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {items.map((item) => (
             <div key={item.id} className={`group relative aspect-square overflow-hidden rounded-xl bg-navy-100 ${item.active ? "" : "opacity-50"}`}>
-              <img src={resolveImageUrl(item.image)} alt={item.title} className="h-full w-full object-cover" />
+              <img src={resolveImageUrl(item.image_url)} alt={item.title} className="h-full w-full object-cover" />
               <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-ink-950/80 via-transparent to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity">
                 <div className="ml-auto flex gap-1.5">
                   <button
@@ -149,7 +154,7 @@ export default function GalleryManage() {
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
           <h2 className="text-lg font-bold text-navy-900">{editing ? "Edit Gallery Image" : "Add Gallery Image"}</h2>
 
-          <ImageUploadField category="Gallery" value={form.imageUrl} onChange={(v) => setForm((f) => ({ ...f, imageUrl: v }))} />
+          <ImageUploadField category="Gallery" value={form.image_url} onChange={(v) => setForm((f) => ({ ...f, image_url: v }))} />
 
           <div>
             <label className="label">Title</label>

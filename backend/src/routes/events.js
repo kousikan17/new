@@ -10,6 +10,73 @@ const { normalizeSlug, isSlugUniqueViolation } = require("../lib/slug");
 
 const router = express.Router();
 
+const ALLOWED_EVENT_FIELDS = [
+  "title",
+  "short_description",
+  "full_description",
+  "event_image",
+  "category",
+  "category_id",
+  "parent_event_id",
+  "date",
+  "start_time",
+  "end_time",
+  "venue",
+  "location_url",
+  "event_status",
+  "registration_enabled",
+  "registration_start_date",
+  "registration_end_date",
+  "maximum_participants",
+  "registration_instructions",
+  "rules",
+  "coordinators",
+  "contact_information",
+  "featured",
+  "display_order",
+  "registration_type",
+  "max_team_size",
+  "custom_fields",
+];
+
+const NULLABLE_EVENT_FIELDS = [
+  "category_id",
+  "parent_event_id",
+  "date",
+  "start_time",
+  "end_time",
+  "registration_start_date",
+  "registration_end_date",
+  "maximum_participants",
+];
+
+function sanitizeEventPayload(body, { isCreate = false } = {}) {
+  const cleaned = {};
+  for (const key of ALLOWED_EVENT_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(body, key)) {
+      cleaned[key] = body[key];
+    }
+  }
+  for (const key of NULLABLE_EVENT_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(cleaned, key) && cleaned[key] === "") {
+      cleaned[key] = null;
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(cleaned, "display_order")) {
+    cleaned.display_order = Number(cleaned.display_order) || 0;
+  }
+  if (Object.prototype.hasOwnProperty.call(cleaned, "max_team_size")) {
+    cleaned.max_team_size = Number(cleaned.max_team_size) || 4;
+  }
+  if (Object.prototype.hasOwnProperty.call(cleaned, "maximum_participants") && cleaned.maximum_participants !== null) {
+    cleaned.maximum_participants = Number(cleaned.maximum_participants) || null;
+  }
+  if (isCreate && !cleaned.event_status) {
+    cleaned.event_status = "draft";
+  }
+  return cleaned;
+}
+
 async function slugExists(slug, excludeId = null) {
   let query = supabase.from("events").select("id").eq("slug", slug).limit(1);
   if (excludeId) query = query.neq("id", excludeId);
@@ -136,9 +203,7 @@ router.post(
     }
     if (!baseSlug) return res.status(400).json({ success: false, message: "Event title or URL slug is required." });
 
-    const payload = { ...req.body, custom_fields };
-    delete payload.google_sheet_name;
-    delete payload.google_sheet_gid;
+    const payload = { ...sanitizeEventPayload(req.body, { isCreate: true }), custom_fields };
     let data;
     let lastError;
     for (let attempt = 0; attempt < 10; attempt += 1) {
@@ -167,7 +232,7 @@ router.put(
   "/:id",
   requireToken,
   asyncHandler(async (req, res) => {
-    const { id, ...updates } = req.body;
+    const updates = sanitizeEventPayload(req.body);
     updates.updated_at = new Date().toISOString();
     
     const { data: oldRecord } = await supabase.from("events").select("*").eq("id", req.params.id).single();
@@ -181,10 +246,8 @@ router.put(
       const fieldError = validateRegistrationFields(updates.custom_fields);
       if (fieldError) return res.status(400).json({ success: false, message: fieldError });
     }
-    delete updates.google_sheet_name;
-    delete updates.google_sheet_gid;
-    const hasSlugUpdate = Object.prototype.hasOwnProperty.call(updates, "slug");
-    const rawSlug = hasSlugUpdate ? String(updates.slug || "").trim() : "";
+    const hasSlugUpdate = Object.prototype.hasOwnProperty.call(req.body, "slug");
+    const rawSlug = hasSlugUpdate ? String(req.body.slug || "").trim() : "";
     const hasExplicitSlug = Boolean(rawSlug);
     if (hasSlugUpdate) {
       const baseSlug = normalizeSlug(rawSlug || updates.title || oldRecord.title);
@@ -214,6 +277,10 @@ router.put(
 
     if (lastError || !data) return res.status(409).json({ success: false, message: "Could not allocate a unique URL slug. Please try again.", field: "slug" });
 
+    if (oldRecord.event_image && updates.event_image !== undefined && oldRecord.event_image !== updates.event_image) {
+      await deleteStorageFile(oldRecord.event_image);
+    }
+
     if (updates.event_status === 'archived') {
       syncToAppsScript('archive_event', { eventId: data.id });
     }
@@ -233,14 +300,15 @@ router.delete(
     const { error } = await supabase.from("events").delete().eq("id", req.params.id);
     if (error) return res.status(500).json({ success: false, message: error.message });
     
-    const syncRes = await syncToAppsScript('delete_event', { eventId: req.params.id });
-    if (syncRes && !syncRes.success) {
-      return res.status(500).json({ 
-        success: false, 
-        message: "Deleted from database, but failed to delete from Google Sheets: " + syncRes.message 
-      });
+    if (process.env.APPS_SCRIPT_URL) {
+      const syncRes = await syncToAppsScript('delete_event', { eventId: req.params.id });
+      if (syncRes && !syncRes.success) {
+        return res.status(500).json({ 
+          success: false, 
+          message: "Deleted from database, but failed to delete from Google Sheets: " + syncRes.message 
+        });
+      }
     }
-
 
     if (oldRecord?.event_image) await deleteStorageFile(oldRecord.event_image);
 
@@ -311,10 +379,6 @@ router.post(
     
     const { data, error } = await supabase.from("events").insert(newEvent).select().single();
     if (error) return res.status(500).json({ success: false, message: error.message });
-
-    if (oldRecord && oldRecord.event_image && updates.event_image && oldRecord.event_image !== updates.event_image) {
-      await deleteStorageFile(oldRecord.event_image);
-    }
 
     res.json({ success: true, data });
   })

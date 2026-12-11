@@ -10,9 +10,8 @@ import { adminApi } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 
 const CATEGORIES = ["Workshops", "Seminars", "Hackathons", "Coding Events", "Technical Competitions", "Industrial Visits", "Skill Development"];
-const ICONS = ["Wrench", "Presentation", "Rocket", "Code2", "Trophy", "Factory", "GraduationCap", "Sparkles"];
 
-const emptyForm = { title: "", description: "", category: CATEGORIES[0], icon: ICONS[0], imageUrl: "", active: true, date: "" };
+const emptyForm = { title: "", description: "", category: CATEGORIES[0], image: "", active: true, date: "", display_order: 0 };
 
 export default function ActivitiesManage() {
   const [activities, setActivities] = useState([]);
@@ -50,13 +49,13 @@ export default function ActivitiesManage() {
   const openEdit = (activity) => {
     setEditing(activity);
     setForm({
-      title: activity.title,
-      description: activity.description,
-      category: activity.category,
-      icon: activity.icon || ICONS[0],
-      imageUrl: activity.image || "",
-      active: activity.active,
-      date: activity.date || "",
+      title: activity.title || "",
+      description: activity.description || "",
+      category: activity.category || CATEGORIES[0],
+      image: activity.image || "",
+      active: activity.active ?? true,
+      date: activity.date ? String(activity.date).slice(0, 10) : "",
+      display_order: activity.display_order ?? 0,
     });
     setModalOpen(true);
   };
@@ -70,11 +69,16 @@ export default function ActivitiesManage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = {
+        ...form,
+        date: form.date || null,
+        display_order: Number(form.display_order) || 0,
+      };
       if (editing) {
-        await adminApi.updateActivity(editing.id, form);
+        await adminApi.updateActivity(editing.id, payload);
         showToast("Activity updated", "success");
       } else {
-        await adminApi.createActivity(form);
+        await adminApi.createActivity(payload);
         showToast("Activity created", "success");
       }
       setModalOpen(false);
@@ -159,7 +163,7 @@ export default function ActivitiesManage() {
         <form onSubmit={handleSubmit} className="max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-5">
           <h2 className="text-lg font-bold text-navy-900">{editing ? "Edit Activity" : "Add Activity"}</h2>
 
-          <ImageUploadField label="Cover Image (optional)" category="Activities" value={form.imageUrl} onChange={(v) => setForm((f) => ({ ...f, imageUrl: v }))} />
+          <ImageUploadField label="Cover Image (optional)" category="Activities" value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} />
 
           <div>
             <label className="label">Title</label>
@@ -181,12 +185,8 @@ export default function ActivitiesManage() {
               </select>
             </div>
             <div>
-              <label className="label">Icon</label>
-              <select name="icon" value={form.icon} onChange={handleChange} className="input">
-                {ICONS.map((i) => (
-                  <option key={i} value={i}>{i}</option>
-                ))}
-              </select>
+              <label className="label">Display Order</label>
+              <input type="number" name="display_order" value={form.display_order} onChange={handleChange} className="input" min="0" />
             </div>
           </div>
 

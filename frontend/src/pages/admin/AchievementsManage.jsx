@@ -12,15 +12,13 @@ import { useToast } from "../../context/ToastContext";
 const emptyForm = {
   title: "",
   description: "",
-  year: new Date().getFullYear(),
-  category: "",
-  imageUrl: "",
+  year: String(new Date().getFullYear()),
+  image: "",
   featured: false,
-  active: true,
-  date: "",
+  public_status: true,
   award: "",
   position: "",
-  team: "",
+  team_person: "",
 };
 
 export default function AchievementsManage() {
@@ -59,17 +57,15 @@ export default function AchievementsManage() {
   const openEdit = (achievement) => {
     setEditing(achievement);
     setForm({
-      title: achievement.title,
-      description: achievement.description,
-      year: achievement.year,
-      category: achievement.category,
-      imageUrl: achievement.image || "",
-      featured: achievement.featured,
-      active: achievement.active,
-      date: achievement.date || "",
+      title: achievement.title || "",
+      description: achievement.description || "",
+      year: achievement.year || String(new Date().getFullYear()),
+      image: achievement.image || "",
+      featured: Boolean(achievement.featured),
+      public_status: achievement.public_status ?? true,
       award: achievement.award || "",
       position: achievement.position || "",
-      team: achievement.team || "",
+      team_person: achievement.team_person || "",
     });
     setModalOpen(true);
   };
@@ -111,8 +107,8 @@ export default function AchievementsManage() {
 
   const toggleActive = async (row) => {
     try {
-      await adminApi.updateAchievement(row.id, { active: !row.active });
-      showToast(row.active ? "Deactivated" : "Activated", "success");
+      await adminApi.updateAchievement(row.id, { public_status: !row.public_status });
+      showToast(row.public_status ? "Hidden from public site" : "Published on public site", "success");
       load();
     } catch (err) {
       showToast(err.response?.data?.message || "Failed to update achievement.", "error");
@@ -136,20 +132,20 @@ export default function AchievementsManage() {
   const filtered = achievements.filter((a) => a.title.toLowerCase().includes(search.toLowerCase()));
 
   const columns = [
-    { key: "title", label: "Title", render: (row) => <span className={row.active ? "" : "text-navy-400 line-through"}>{row.title}</span> },
+    { key: "title", label: "Title", render: (row) => <span className={row.public_status ? "" : "text-navy-400 line-through"}>{row.title}</span> },
     { key: "year", label: "Year" },
-    { key: "category", label: "Category" },
+    { key: "award", label: "Award / Position", render: (row) => row.award || row.position || "—" },
     {
       key: "featured",
       label: "Featured",
       render: (row) => (row.featured ? <Star className="h-4 w-4 text-gold-300 fill-gold-300" /> : <span className="text-slate-600">—</span>),
     },
     {
-      key: "active",
+      key: "public_status",
       label: "Status",
       render: (row) => (
-        <span className={`badge ${row.active ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-slate-300"}`}>
-          {row.active ? "Active" : "Inactive"}
+        <span className={`badge ${row.public_status ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-slate-300"}`}>
+          {row.public_status ? "Public" : "Hidden"}
         </span>
       ),
     },
@@ -178,8 +174,8 @@ export default function AchievementsManage() {
           emptyMessage="No achievements found."
           renderActions={(row) => (
             <div className="flex items-center justify-end gap-1">
-              <button onClick={() => toggleActive(row)} className="rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-royal-400" aria-label={row.active ? "Deactivate" : "Activate"} title={row.active ? "Deactivate" : "Activate"}>
-                {row.active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              <button onClick={() => toggleActive(row)} className="rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-royal-400" aria-label={row.public_status ? "Hide" : "Show"} title={row.public_status ? "Hide" : "Show"}>
+                {row.public_status ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
               <button onClick={() => toggleFeatured(row)} className="rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-gold-300" aria-label={row.featured ? "Unfeature" : "Feature"} title={row.featured ? "Unfeature" : "Feature"}>
                 {row.featured ? <StarOff className="h-4 w-4" /> : <Star className="h-4 w-4" />}
@@ -199,7 +195,7 @@ export default function AchievementsManage() {
         <form onSubmit={handleSubmit} className="max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-5">
           <h2 className="text-lg font-bold text-navy-900">{editing ? "Edit Achievement" : "Add Achievement"}</h2>
 
-          <ImageUploadField label="Image (optional)" category="Achievements" value={form.imageUrl} onChange={(v) => setForm((f) => ({ ...f, imageUrl: v }))} />
+          <ImageUploadField label="Image (optional)" category="Achievements" value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} />
 
           <div>
             <label className="label">Title</label>
@@ -214,18 +210,7 @@ export default function AchievementsManage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label">Year</label>
-              <input type="number" name="year" value={form.year} onChange={handleChange} className="input" required />
-            </div>
-            <div>
-              <label className="label">Category</label>
-              <input name="category" value={form.category} onChange={handleChange} className="input" required />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="label">Date (optional)</label>
-              <input type="date" name="date" value={form.date} onChange={handleChange} className="input" />
+              <input type="text" name="year" value={form.year} onChange={handleChange} className="input" placeholder="e.g. 2026" required />
             </div>
             <div>
               <label className="label">Award / Prize (optional)</label>
@@ -240,7 +225,7 @@ export default function AchievementsManage() {
             </div>
             <div>
               <label className="label">Team / Members (optional)</label>
-              <input name="team" value={form.team} onChange={handleChange} className="input" placeholder="e.g. Aditi Rao, Rohan Mehta" />
+              <input name="team_person" value={form.team_person} onChange={handleChange} className="input" placeholder="e.g. Aditi Rao, Rohan Mehta" />
             </div>
           </div>
 
@@ -250,8 +235,8 @@ export default function AchievementsManage() {
               <span className="text-sm font-medium text-navy-700">Featured achievement</span>
             </label>
             <label className="flex items-center gap-3 rounded-xl bg-navy-50 px-4 py-3">
-              <input type="checkbox" name="active" checked={form.active} onChange={handleChange} className="h-4 w-4 rounded border-navy-300 text-royal-400 focus:ring-royal-500" />
-              <span className="text-sm font-medium text-navy-700">Active (visible on public site)</span>
+              <input type="checkbox" name="public_status" checked={form.public_status} onChange={handleChange} className="h-4 w-4 rounded border-navy-300 text-royal-400 focus:ring-royal-500" />
+              <span className="text-sm font-medium text-navy-700">Visible on public site</span>
             </label>
           </div>
 

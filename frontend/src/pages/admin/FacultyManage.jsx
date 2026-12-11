@@ -73,11 +73,12 @@ export default function FacultyManage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = { ...form, display_order: Number(form.display_order) || 0 };
       if (editing) {
-        await adminApi.updateFaculty(editing.id, form);
+        await adminApi.updateFaculty(editing.id, payload);
         showToast("Faculty updated", "success");
       } else {
-        await adminApi.createFaculty(form);
+        await adminApi.createFaculty(payload);
         showToast("Faculty added", "success");
       }
       setModalOpen(false);

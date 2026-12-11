@@ -9,7 +9,7 @@ import ErrorState from "../../components/public/ErrorState";
 import { adminApi, resolveImageUrl } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 
-const emptyForm = { full_name: "", registration_number: "", department: "", academic_year: "", batch: "", position_title: "", email: "", phone: "", bio: "", linkedin: "", instagram: "", github: "", display_order: 0, profile_image: "", leadership_status: false, active: true };
+const emptyForm = { full_name: "", department: "", academic_year: "", position_title: "", email: "", phone: "", bio: "", linkedin: "", instagram: "", github: "", display_order: 0, profile_image: "", active: true };
 
 export default function OfficeBearersManage() {
   const [officeBearers, setOfficeBearers] = useState([]);
@@ -47,11 +47,9 @@ export default function OfficeBearersManage() {
   const openEdit = (member) => {
     setEditing(member);
     setForm({
-      full_name: member.full_name,
-      registration_number: member.registration_number || "",
+      full_name: member.full_name || "",
       department: member.department || "",
       academic_year: member.academic_year || "",
-      batch: member.batch || "",
       position_title: member.position_title || "",
       email: member.email || "",
       phone: member.phone || "",
@@ -59,10 +57,9 @@ export default function OfficeBearersManage() {
       linkedin: member.linkedin || "",
       instagram: member.instagram || "",
       github: member.github || "",
-      display_order: member.display_order,
+      display_order: member.display_order ?? 0,
       profile_image: member.profile_image || "",
-      leadership_status: member.leadership_status || false,
-      active: member.active,
+      active: member.active ?? true,
     });
     setModalOpen(true);
   };
@@ -76,11 +73,12 @@ export default function OfficeBearersManage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = { ...form, display_order: Number(form.display_order) || 0 };
       if (editing) {
-        await adminApi.updateOfficeBearer(editing.id, form);
+        await adminApi.updateOfficeBearer(editing.id, payload);
         showToast("officeBearer updated", "success");
       } else {
-        await adminApi.createOfficeBearer(form);
+        await adminApi.createOfficeBearer(payload);
         showToast("officeBearer added", "success");
       }
       setModalOpen(false);
@@ -190,7 +188,7 @@ export default function OfficeBearersManage() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label">Department</label>
               <input name="department" value={form.department} onChange={handleChange} className="input" />
@@ -199,13 +197,9 @@ export default function OfficeBearersManage() {
               <label className="label">Academic Year</label>
               <input name="academic_year" value={form.academic_year} onChange={handleChange} className="input" placeholder="e.g. Third Year" />
             </div>
-            <div>
-              <label className="label">Batch</label>
-              <input name="batch" value={form.batch} onChange={handleChange} className="input" placeholder="e.g. 2026" />
-            </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label">Email</label>
               <input type="email" name="email" value={form.email} onChange={handleChange} className="input" />
@@ -213,10 +207,6 @@ export default function OfficeBearersManage() {
             <div>
               <label className="label">Phone</label>
               <input name="phone" value={form.phone} onChange={handleChange} className="input" />
-            </div>
-            <div>
-              <label className="label">Reg Number</label>
-              <input name="registration_number" value={form.registration_number} onChange={handleChange} className="input" />
             </div>
           </div>
 
@@ -245,15 +235,10 @@ export default function OfficeBearersManage() {
               <input type="checkbox" name="active" checked={form.active} onChange={handleChange} className="h-4 w-4 rounded border-navy-300 text-royal-400 focus:ring-royal-500" />
               <span className="text-sm font-medium text-navy-700">Visible on public site</span>
             </label>
-            <label className="flex items-center gap-3 rounded-xl bg-navy-50 px-4 py-3">
-              <input type="checkbox" name="leadership_status" checked={form.leadership_status} onChange={handleChange} className="h-4 w-4 rounded border-navy-300 text-royal-400 focus:ring-royal-500" />
-              <span className="text-sm font-medium text-navy-700">Leadership Status</span>
-            </label>
-          </div>
-
-          <div>
-            <label className="label">Display Order</label>
-            <input type="number" name="display_order" value={form.display_order} onChange={handleChange} className="input" />
+            <div>
+              <label className="label">Display Order</label>
+              <input type="number" name="display_order" value={form.display_order} onChange={handleChange} className="input" />
+            </div>
           </div>
 
           <div className="flex gap-3 pt-2">
