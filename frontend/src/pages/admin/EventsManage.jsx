@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, Search, Loader2, Eye, EyeOff, Star, StarOff, Copy } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Loader2, Eye, EyeOff, Star, StarOff, Copy, RefreshCw } from "lucide-react";
 import DataTable from "../../components/admin/DataTable";
 import ConfirmDialog from "../../components/admin/ConfirmDialog";
 import ImageUploadField from "../../components/admin/ImageUploadField";
@@ -156,12 +156,20 @@ export default function EventsManage() {
       delete payload.google_sheet_name;
       delete payload.google_sheet_gid;
 
+      let response;
       if (editing) {
-        await adminApi.updateEvent(editing.id, payload);
-        showToast("Event updated", "success");
+        response = await adminApi.updateEvent(editing.id, payload);
       } else {
-        await adminApi.createEvent(payload);
-        showToast("Event created", "success");
+        response = await adminApi.createEvent(payload);
+      }
+      const sheetSync = response?.data?.sheetSync;
+      if (sheetSync?.attempted && !sheetSync.success) {
+        showToast(
+          `Event ${editing ? "updated" : "created"}, but Google Sheets sync failed: ${sheetSync.message || "check Apps Script config"}`,
+          "error"
+        );
+      } else {
+        showToast(editing ? "Event updated" : "Event created", "success");
       }
       setModalOpen(false);
       load();
@@ -198,11 +206,25 @@ export default function EventsManage() {
 
   const handleDuplicate = async (row) => {
     try {
-      await adminApi.duplicateEvent(row.id);
-      showToast("Event duplicated", "success");
+      const response = await adminApi.duplicateEvent(row.id);
+      const sheetSync = response?.data?.sheetSync;
+      if (sheetSync?.attempted && !sheetSync.success) {
+        showToast(`Event duplicated, but Google Sheets sync failed: ${sheetSync.message || "check Apps Script config"}`, "error");
+      } else {
+        showToast("Event duplicated", "success");
+      }
       load();
     } catch (err) {
       showToast(err.response?.data?.message || "Failed to duplicate event.", "error");
+    }
+  };
+
+  const handleSyncEvent = async (row) => {
+    try {
+      await adminApi.syncEvent(row.id);
+      showToast("Event synced to Google Sheet", "success");
+    } catch (err) {
+      showToast(err.response?.data?.message || "Failed to sync event to Google Sheet.", "error");
     }
   };
 
@@ -363,6 +385,9 @@ export default function EventsManage() {
                 title={row.featured ? "Unfeature" : "Feature"}
               >
                 {row.featured ? <StarOff className="h-4 w-4" /> : <Star className="h-4 w-4" />}
+              </button>
+              <button onClick={() => handleSyncEvent(row)} className="rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-royal-400" aria-label="Sync to Google Sheet" title="Sync to Google Sheet">
+                <RefreshCw className="h-4 w-4" />
               </button>
               <button onClick={() => handleDuplicate(row)} className="rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-royal-400" aria-label="Duplicate" title="Duplicate Event">
                 <Copy className="h-4 w-4" />

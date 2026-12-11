@@ -350,16 +350,41 @@ function createEventSheet_(payload) {
 }
 
 function syncEvent_(payload) {
-  const ss = getSpreadsheet_();
-  let sheet = ss.getSheetByName(SHEETS.EVENTS);
-  
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEETS.EVENTS);
-    sheet.appendRow(["event_id", "title", "status", "date", "venue", "created_at"]);
-    sheet.getRange(1, 1, 1, 6).setFontWeight("bold");
-    sheet.setFrozenRows(1);
+  if (!payload || !payload.id) {
+    return jsonResponse_({ success: false, message: "Missing event id." });
   }
 
+  const ss = getSpreadsheet_();
+  let sheet = ss.getSheetByName(SHEETS.EVENTS);
+  const baseHeaders = ["event_id", "title", "status", "date", "venue", "created_at"];
+  const extraHeaders = ["slug", "category", "short_description", "event_image", "updated_at"];
+
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEETS.EVENTS);
+  }
+
+  if (sheet.getLastRow() === 0) {
+    const allHeaders = baseHeaders.concat(extraHeaders);
+    sheet.appendRow(allHeaders);
+    sheet.getRange(1, 1, 1, allHeaders.length).setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  } else {
+    const lastCol = Math.max(sheet.getLastColumn(), baseHeaders.length);
+    const existingHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+    let colCount = existingHeaders.length;
+    extraHeaders.forEach(function(h) {
+      if (!existingHeaders.includes(h)) {
+        colCount++;
+        const cell = sheet.getRange(1, colCount);
+        cell.setValue(h);
+        cell.setFontWeight("bold");
+        existingHeaders.push(h);
+      }
+    });
+  }
+
+  const lastCol = sheet.getLastColumn();
+  const headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
   const data = sheet.getDataRange().getValues();
   let rowIndex = -1;
 
@@ -370,22 +395,38 @@ function syncEvent_(payload) {
     }
   }
 
-  const rowData = [
-    payload.id,
-    payload.title || "",
-    payload.event_status || "draft",
-    payload.date || "",
-    payload.venue || "",
-    payload.created_at || new Date().toISOString()
-  ];
+  const categoryName = (payload.event_category && payload.event_category.name)
+    ? payload.event_category.name
+    : (payload.category || "");
+
+  const valueMap = {
+    event_id: payload.id,
+    title: payload.title || "",
+    status: payload.event_status || payload.status || "draft",
+    date: payload.date || "",
+    venue: payload.venue || "",
+    created_at: payload.created_at || new Date().toISOString(),
+    slug: payload.slug || "",
+    category: categoryName,
+    short_description: payload.short_description || "",
+    event_image: payload.event_image || "",
+    updated_at: payload.updated_at || new Date().toISOString(),
+  };
+
+  const rowData = headerRow.map(function(colName, idx) {
+    if (Object.prototype.hasOwnProperty.call(valueMap, colName)) {
+      return valueMap[colName];
+    }
+    return rowIndex > -1 ? (data[rowIndex - 1][idx] || "") : "";
+  });
 
   if (rowIndex > -1) {
-    sheet.getRange(rowIndex, 1, 1, 6).setValues([rowData]);
+    sheet.getRange(rowIndex, 1, 1, rowData.length).setValues([rowData]);
   } else {
     sheet.appendRow(rowData);
   }
   
-  return jsonResponse_({ success: true });
+  return jsonResponse_({ success: true, sheet_name: sheet.getName() });
 }
 
 function archiveEvent_(payload) {
@@ -395,12 +436,12 @@ function archiveEvent_(payload) {
 }
 
 function deleteEvent_(payload) {
-  const { eventId } = payload;
+  const { eventId } = payload || {};
   if (!eventId) return jsonResponse_({ success: false, message: "Missing eventId." });
   
   const ss = getSpreadsheet_();
   const sheet = ss.getSheetByName(SHEETS.EVENTS);
-  if (!sheet) return jsonResponse_({ success: false, message: "Events sheet not found." });
+  if (!sheet) return jsonResponse_({ success: true, message: "Events sheet not created yet; nothing to delete." });
   
   const data = sheet.getDataRange().getValues();
   let rowIndex = -1;

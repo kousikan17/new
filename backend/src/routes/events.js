@@ -77,6 +77,13 @@ function sanitizeEventPayload(body, { isCreate = false } = {}) {
   return cleaned;
 }
 
+function buildEventSheetPayload(event) {
+  return {
+    ...event,
+    category: event.event_category?.name || event.category || "",
+  };
+}
+
 async function slugExists(slug, excludeId = null) {
   let query = supabase.from("events").select("id").eq("slug", slug).limit(1);
   if (excludeId) query = query.neq("id", excludeId);
@@ -208,7 +215,11 @@ router.post(
     let lastError;
     for (let attempt = 0; attempt < 10; attempt += 1) {
       payload.slug = hasExplicitSlug ? baseSlug : await findAvailableSlug(baseSlug);
-      const result = await supabase.from("events").insert(payload).select().single();
+      const result = await supabase
+        .from("events")
+        .insert(payload)
+        .select("*, event_category:event_categories(*), parent_event:parent_events(*)")
+        .single();
       data = result.data;
       lastError = result.error;
       if (!lastError) break;
@@ -220,10 +231,10 @@ router.post(
       return res.status(409).json({ success: false, message: "Could not allocate a unique URL slug. Please try again.", field: "slug" });
     }
     
-    // Sync event info to Apps Script so registrations can happen there too
-    syncToAppsScript('sync_event', data);
+    // Sync event info to Apps Script (await so failures are logged & surfaced without failing DB save)
+    const sheetSync = await syncToAppsScript("sync_event", buildEventSheetPayload(data));
 
-    res.json({ success: true, data });
+    res.json({ success: true, data, sheetSync });
   })
 );
 
@@ -266,7 +277,12 @@ router.put(
       if (hasSlugUpdate && !hasExplicitSlug) {
         updatePayload.slug = await findAvailableSlug(normalizeSlug(updates.title || oldRecord.title), req.params.id);
       }
-      const result = await supabase.from("events").update(updatePayload).eq("id", req.params.id).select().single();
+      const result = await supabase
+        .from("events")
+        .update(updatePayload)
+        .eq("id", req.params.id)
+        .select("*, event_category:event_categories(*), parent_event:parent_events(*)")
+        .single();
       data = result.data;
       error = result.error;
       lastError = error;
@@ -282,11 +298,11 @@ router.put(
     }
 
     if (updates.event_status === 'archived') {
-      syncToAppsScript('archive_event', { eventId: data.id });
+      await syncToAppsScript('archive_event', { eventId: data.id });
     }
-    syncToAppsScript('sync_event', data);
+    const sheetSync = await syncToAppsScript('sync_event', buildEventSheetPayload(data));
 
-    res.json({ success: true, data });
+    res.json({ success: true, data, sheetSync });
   })
 );
 
@@ -299,20 +315,12 @@ router.delete(
 
     const { error } = await supabase.from("events").delete().eq("id", req.params.id);
     if (error) return res.status(500).json({ success: false, message: error.message });
-    
-    if (process.env.APPS_SCRIPT_URL) {
-      const syncRes = await syncToAppsScript('delete_event', { eventId: req.params.id });
-      if (syncRes && !syncRes.success) {
-        return res.status(500).json({ 
-          success: false, 
-          message: "Deleted from database, but failed to delete from Google Sheets: " + syncRes.message 
-        });
-      }
-    }
 
     if (oldRecord?.event_image) await deleteStorageFile(oldRecord.event_image);
 
-    res.json({ success: true });
+    const sheetSync = await syncToAppsScript('delete_event', { eventId: req.params.id });
+
+    res.json({ success: true, sheetSync });
   })
 );
 
@@ -377,10 +385,41 @@ router.post(
     newEvent.slug = newEvent.slug + "-copy-" + Date.now();
     newEvent.event_status = "draft";
     
-    const { data, error } = await supabase.from("events").insert(newEvent).select().single();
+    const { data, error } = await supabase
+      .from("events")
+      .insert(newEvent)
+      .select("*, event_category:event_categories(*), parent_event:parent_events(*)")
+      .single();
     if (error) return res.status(500).json({ success: false, message: error.message });
 
-    res.json({ success: true, data });
+    const sheetSync = await syncToAppsScript('sync_event', buildEventSheetPayload(data));
+
+    res.json({ success: true, data, sheetSync });
+  })
+);
+
+// Retry / force-sync an event row into Google Sheets (idempotent upsert)
+router.post(
+  "/:id/sync",
+  requireToken,
+  asyncHandler(async (req, res) => {
+    const { data: event, error } = await supabase
+      .from("events")
+      .select("*, event_category:event_categories(*), parent_event:parent_events(*)")
+      .eq("id", req.params.id)
+      .single();
+    if (error || !event) return res.status(404).json({ success: false, message: "Event not found" });
+
+    const sheetSync = await syncToAppsScript("sync_event", buildEventSheetPayload(event));
+    if (!sheetSync.success) {
+      return res.status(sheetSync.attempted ? 502 : 400).json({
+        success: false,
+        message: sheetSync.message || "Failed to sync event to Google Sheets.",
+        sheetSync,
+      });
+    }
+
+    res.json({ success: true, data: event, sheetSync });
   })
 );
 

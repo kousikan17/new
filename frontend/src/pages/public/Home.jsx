@@ -30,6 +30,7 @@ import GalleryCard from "../../components/public/GalleryCard";
 import Button from "../../components/public/Button";
 import Modal from "../../components/public/Modal";
 import SEO from "../../components/public/SEO";
+import ErrorState from "../../components/public/ErrorState";
 import { CardGridSkeleton } from "../../components/public/Skeletons";
 import { AmbientGlow, CosmicGrid, HudCorner, TechDivider } from "../../components/public/CosmicBackdrop";
 import { publicApi, resolveImageUrl } from "../../services/api";
@@ -67,13 +68,15 @@ export default function Home() {
   const [homePage, setHomePage] = useState(null);
 
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(null);
   const [selectedEventCat, setSelectedEventCat] = useState("All");
   const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
 
-  useEffect(() => {
-    let active = true;
+  const loadData = () => {
+    setLoading(true);
+    setApiError(null);
 
-    Promise.allSettled([
+    return Promise.allSettled([
       publicApi.getEvents(),
       publicApi.getParentEvents(),
       publicApi.getEventCategories(),
@@ -85,7 +88,10 @@ export default function Home() {
       publicApi.getPages(),
     ])
       .then((results) => {
-        if (!active) return;
+        if (results.every((r) => r.status === "rejected")) {
+          setApiError("Unable to load live data from the server right now. Please try again.");
+          return;
+        }
         const val = (i) => (results[i].status === "fulfilled" ? results[i].value?.data?.data || [] : []);
         setEvents(val(0));
         setParentEvents(val(1));
@@ -99,12 +105,12 @@ export default function Home() {
         setHomePage(pages.find((p) => p.slug === "home") || null);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
+  };
 
-    return () => {
-      active = false;
-    };
+  useEffect(() => {
+    loadData();
   }, []);
 
   // Merge parent events and standalone events for discovery while preserving parent-child links
@@ -333,6 +339,8 @@ export default function Home() {
           <div className="mt-10">
             {loading ? (
               <CardGridSkeleton count={3} />
+            ) : apiError ? (
+              <ErrorState message={apiError} onRetry={loadData} />
             ) : filteredEvents.length === 0 ? (
               <div className="nexus-card p-12 text-center">
                 <CalendarDays className="mx-auto mb-4 h-10 w-10 text-[#22D3EE]/60" />

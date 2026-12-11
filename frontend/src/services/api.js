@@ -52,6 +52,9 @@ async function apiGet(path, { params, throwOnFail = true } = {}) {
   assertConfigured();
   try {
     const res = await axios.get(`${API_URL}${path}`, { params, headers: authHeaders() });
+    if (typeof res.data !== "object" || res.data === null || !("success" in res.data)) {
+      throwLikeAxios({ message: "Unexpected server response. Please verify API URL configuration." });
+    }
     if (res.data && res.data.success === false && throwOnFail) throwLikeAxios(res.data);
     return { data: res.data };
   } catch (err) {
@@ -67,6 +70,9 @@ async function apiPost(path, payload, { method = "post", throwOnFail = true } = 
   assertConfigured();
   try {
     const res = await axios({ method, url: `${API_URL}${path}`, data: payload, headers: authHeaders() });
+    if (typeof res.data !== "object" || res.data === null || !("success" in res.data)) {
+      throwLikeAxios({ message: "Unexpected server response. Please verify API URL configuration." });
+    }
     if (res.data && res.data.success === false) {
       if (/not authorized|log in/i.test(res.data.message || "")) {
         localStorage.removeItem("ctug_admin_token");
@@ -117,6 +123,7 @@ export const adminApi = {
   updateEvent: (id, payload) => apiPost(`/events/${id}`, payload, { method: "put" }),
   deleteEvent: (id) => apiPost(`/events/${id}`, null, { method: "delete" }),
   duplicateEvent: (id) => apiPost(`/events/${id}/duplicate`),
+  syncEvent: (id) => apiPost(`/events/${id}/sync`),
   generateEventSheet: (id) => apiPost(`/events/${id}/sheet`),
 
   listEventCategories: () => apiGet("/event-categories"),

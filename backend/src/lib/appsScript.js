@@ -6,28 +6,83 @@ const dns = require("node:dns");
 // route and report a misleading fetch timeout.
 dns.setDefaultResultOrder("ipv4first");
 
-async function syncToAppsScript(action, payload) {
-  if (!process.env.APPS_SCRIPT_URL) {
-    console.warn("APPS_SCRIPT_URL not configured. Skipping Apps Script sync.");
-    return { success: false, message: "APPS_SCRIPT_URL not configured" };
-  }
-  
+const APPS_SCRIPT_TIMEOUT_MS = 15000;
+
+async function postOnce(url, body) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    redirect: "follow",
+    signal: AbortSignal.timeout(APPS_SCRIPT_TIMEOUT_MS),
+    body: JSON.stringify(body),
+  });
+
+  const rawText = await response.text();
+  let parsed = null;
   try {
-    const response = await fetch(process.env.APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action,
-        secret: process.env.APPS_SCRIPT_SECRET,
-        payload
-      })
-    });
-    const result = await response.json();
-    return result;
-  } catch (err) {
-    console.error("Apps Script sync failed:", err);
-    return { success: false, message: err.message };
+    parsed = JSON.parse(rawText);
+  } catch {
+    const preview = rawText.replace(/\s+/g, " ").slice(0, 180);
+    const err = new Error(
+      `Apps Script returned non-JSON response (HTTP ${response.status}). Check deployment URL (/exec) and "Who has access: Anyone". Body: ${preview}`
+    );
+    err.status = response.status;
+    err.retryable = response.status >= 500 || response.status === 429;
+    throw err;
   }
+
+  if (!response.ok) {
+    const err = new Error(parsed?.message || `Apps Script HTTP ${response.status}`);
+    err.status = response.status;
+    err.retryable = response.status >= 500 || response.status === 429;
+    throw err;
+  }
+
+  return parsed;
+}
+
+async function syncToAppsScript(action, payload, { retries = 1 } = {}) {
+  const url = String(process.env.APPS_SCRIPT_URL || "").trim();
+  const secret = String(process.env.APPS_SCRIPT_SECRET || "").trim();
+
+  if (!url) {
+    console.warn(`[AppsScript] APPS_SCRIPT_URL not configured. Skipping ${action}.`);
+    return { attempted: false, success: false, message: "APPS_SCRIPT_URL not configured" };
+  }
+
+  if (!secret) {
+    console.warn(`[AppsScript] APPS_SCRIPT_SECRET not configured. Skipping ${action}.`);
+    return { attempted: false, success: false, message: "APPS_SCRIPT_SECRET not configured" };
+  }
+
+  const body = { action, secret, payload };
+  let lastError = null;
+
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      const result = await postOnce(url, body);
+      if (!result || typeof result !== "object") {
+        return { attempted: true, success: false, message: "Invalid empty response from Apps Script." };
+      }
+      if (!result.success) {
+        console.error(`[AppsScript] ${action} rejected:`, result.message || "Unknown error");
+      }
+      return { attempted: true, ...result };
+    } catch (err) {
+      lastError = err;
+      const shouldRetry = attempt < retries && (err.retryable !== false);
+      console.error(`[AppsScript] ${action} attempt ${attempt + 1} failed:`, err.message);
+      if (shouldRetry) {
+        await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+      }
+    }
+  }
+
+  return {
+    attempted: true,
+    success: false,
+    message: lastError?.message || "Apps Script request failed.",
+  };
 }
 
 module.exports = { syncToAppsScript };
