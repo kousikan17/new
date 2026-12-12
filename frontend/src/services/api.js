@@ -124,6 +124,7 @@ export const adminApi = {
   deleteEvent: (id) => apiPost(`/events/${id}`, null, { method: "delete" }),
   duplicateEvent: (id) => apiPost(`/events/${id}/duplicate`),
   syncEvent: (id) => apiPost(`/events/${id}/sync`),
+  getEventSheetStatus: (id) => apiGet(`/events/${id}/sheet/status`),
   generateEventSheet: (id) => apiPost(`/events/${id}/sheet`),
 
   listEventCategories: () => apiGet("/event-categories"),

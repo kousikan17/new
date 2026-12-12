@@ -55,6 +55,8 @@ function doPost(e) {
         return syncRegistration_(body.payload);
       case "create_event_sheet":
         return createEventSheet_(body.payload);
+      case "verify_event_sheet":
+        return verifyEventSheet_(body.payload);
       case "archive_event":
         return archiveEvent_(body.payload);
       case "delete_event":
@@ -334,19 +336,93 @@ function syncRegistration_(regData) {
 }
 
 function createEventSheet_(payload) {
-  const { event_id, event_title, custom_fields = [], google_sheet_name, max_team_size = 4 } = payload;
+  const {
+    event_id,
+    event_title,
+    custom_fields = [],
+    google_sheet_name,
+    registration_type = "both",
+    max_team_size = 4,
+  } = payload || {};
   if (!event_id || !event_title) return jsonResponse_({ success: false, message: "Missing event_id or event_title." });
   
   const ss = getSpreadsheet_();
-  
-  // Create BOTH Individual and Team sheets
-  const indivRes = getOrCreateRegistrationSheet_(ss, event_id, event_title, google_sheet_name, "individual");
-  reconcileRegistrationSheet_(indivRes.sheet, custom_fields, max_team_size, "individual");
-  
-  const teamRes = getOrCreateRegistrationSheet_(ss, event_id, event_title, google_sheet_name, "team");
-  reconcileRegistrationSheet_(teamRes.sheet, custom_fields, max_team_size, "team");
-  
-  return jsonResponse_({ success: true, sheet_name: indivRes.baseName, sheet_gid: String(indivRes.sheet.getSheetId()) });
+  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found. Check SPREADSHEET_ID in Script Properties." });
+
+  const normalizedMaxTeam = Math.max(1, parseInt(max_team_size, 10) || 4);
+  const createdSheets = [];
+  let baseName = google_sheet_name || "";
+  let primaryGid = "";
+  let anyNewlyCreated = false;
+
+  if (registration_type === "individual" || registration_type === "both") {
+    const indivRes = getOrCreateRegistrationSheet_(ss, event_id, event_title, baseName, "individual");
+    reconcileRegistrationSheet_(indivRes.sheet, custom_fields, normalizedMaxTeam, "individual");
+    baseName = indivRes.baseName;
+    primaryGid = String(indivRes.sheet.getSheetId());
+    if (indivRes.newlyCreated) anyNewlyCreated = true;
+    if (ss.getSheetByName(indivRes.sheetName)) {
+      createdSheets.push({ name: indivRes.sheetName, gid: String(indivRes.sheet.getSheetId()), newly_created: indivRes.newlyCreated });
+    }
+  }
+
+  if (registration_type === "team" || registration_type === "both") {
+    const teamRes = getOrCreateRegistrationSheet_(ss, event_id, event_title, baseName, "team");
+    reconcileRegistrationSheet_(teamRes.sheet, custom_fields, normalizedMaxTeam, "team");
+    baseName = teamRes.baseName;
+    if (!primaryGid) primaryGid = String(teamRes.sheet.getSheetId());
+    if (teamRes.newlyCreated) anyNewlyCreated = true;
+    if (ss.getSheetByName(teamRes.sheetName)) {
+      createdSheets.push({ name: teamRes.sheetName, gid: String(teamRes.sheet.getSheetId()), newly_created: teamRes.newlyCreated });
+    }
+  }
+
+  if (createdSheets.length === 0) {
+    return jsonResponse_({ success: false, message: "Failed to verify created worksheet in Google Spreadsheet." });
+  }
+
+  return jsonResponse_({
+    success: true,
+    verified: true,
+    already_existed: !anyNewlyCreated,
+    sheet_name: baseName,
+    sheet_gid: primaryGid,
+    sheets: createdSheets,
+  });
+}
+
+function verifyEventSheet_(payload) {
+  const { google_sheet_name, registration_type = "both" } = payload || {};
+  if (!google_sheet_name) {
+    return jsonResponse_({ success: true, exists: false, sheets: [] });
+  }
+
+  const ss = getSpreadsheet_();
+  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found. Check SPREADSHEET_ID in Script Properties." });
+
+  const candidates = [];
+  if (registration_type === "individual" || registration_type === "both") {
+    candidates.push(google_sheet_name + " - Individual");
+  }
+  if (registration_type === "team" || registration_type === "both") {
+    candidates.push(google_sheet_name + " - Team");
+  }
+
+  const existing = [];
+  candidates.forEach(function(name) {
+    const sheet = ss.getSheetByName(name);
+    if (sheet) {
+      existing.push({ name: sheet.getName(), gid: String(sheet.getSheetId()) });
+    }
+  });
+
+  return jsonResponse_({
+    success: true,
+    exists: existing.length > 0,
+    sheet_name: existing.length > 0 ? google_sheet_name : "",
+    sheet_gid: existing.length > 0 ? existing[0].gid : "",
+    sheets: existing,
+  });
 }
 
 function syncEvent_(payload) {

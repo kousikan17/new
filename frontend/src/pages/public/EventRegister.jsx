@@ -18,6 +18,7 @@ import ErrorState from "../../components/public/ErrorState";
 import SEO from "../../components/public/SEO";
 import { publicApi } from "../../services/api";
 import { enabledRegistrationFields } from "../../lib/registrationFields";
+import { formatEventDate } from "../../lib/dateTime";
 
 const YEAR_OPTIONS = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
 
@@ -31,6 +32,15 @@ const initialMember = {
   custom_fields: {},
 };
 
+function createInitialMembers(count) {
+  const safeCount = Math.max(1, Number(count) || 1);
+  return Array.from({ length: safeCount }, (_, idx) => ({
+    ...initialMember,
+    custom_fields: {},
+    is_team_leader: idx === 0,
+  }));
+}
+
 export default function EventRegister() {
   const { slug } = useParams();
   const [event, setEvent] = useState(null);
@@ -39,7 +49,7 @@ export default function EventRegister() {
 
   const [regMode, setRegMode] = useState("individual");
   const [teamName, setTeamName] = useState("");
-  const [members, setMembers] = useState([{ ...initialMember, is_team_leader: true }]);
+  const [members, setMembers] = useState(() => createInitialMembers(1));
   const [form, setForm] = useState(initialMember);
 
   const [submitting, setSubmitting] = useState(false);
@@ -54,6 +64,8 @@ export default function EventRegister() {
         const ev = res.data.data;
         setEvent(ev);
         setRegMode(ev.registration_type === "team" ? "team" : "individual");
+        const minSize = Math.max(1, Number(ev.min_team_size) || 1);
+        setMembers(createInitialMembers(minSize));
       })
       .catch(() => setError("This event could not be found."))
       .finally(() => setLoading(false));
@@ -62,9 +74,11 @@ export default function EventRegister() {
   if (loading) return <Loader label="Loading registration..." />;
   if (error || !event) return <ErrorState message={error || "Event not found."} />;
 
-  const isRegOpen = event.registration_enabled && event.effective_status === "registration_open";
+  const isRegOpen = Boolean(event.registration_enabled) && (event.registration_open ?? event.effective_status === "registration_open");
   if (!isRegOpen) return <Navigate to={`/event/${slug}`} replace />;
 
+  const minTeamSize = Math.max(1, Number(event.min_team_size) || 1);
+  const maxTeamSize = Math.max(minTeamSize, Number(event.max_team_size) || 4);
   const registrationFields = enabledRegistrationFields(event.custom_fields);
 
   const handleIndivChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -93,13 +107,13 @@ export default function EventRegister() {
   };
 
   const addMember = () => {
-    if (members.length < (event.max_team_size || 4)) {
-      setMembers([...members, { ...initialMember, is_team_leader: false }]);
+    if (members.length < maxTeamSize) {
+      setMembers([...members, { ...initialMember, custom_fields: {}, is_team_leader: false }]);
     }
   };
 
   const removeMember = (index) => {
-    if (members.length > 1) {
+    if (members.length > minTeamSize) {
       const updated = members.filter((_, i) => i !== index);
       if (!updated.some((m) => m.is_team_leader)) {
         updated[0].is_team_leader = true;
@@ -131,6 +145,14 @@ export default function EventRegister() {
     } else {
       if (!teamName) {
         setSubmitError("Please provide a Team Name.");
+        return;
+      }
+      if (members.length < minTeamSize) {
+        setSubmitError(`This event requires at least ${minTeamSize} team member${minTeamSize === 1 ? "" : "s"}.`);
+        return;
+      }
+      if (members.length > maxTeamSize) {
+        setSubmitError(`Maximum allowed team size is ${maxTeamSize}.`);
         return;
       }
       for (let i = 0; i < members.length; i++) {
@@ -193,7 +215,6 @@ export default function EventRegister() {
     );
   }
 
-  const dateObj = event.date ? new Date(event.date) : null;
   const displayTime =
     [event.start_time?.slice(0, 5), event.end_time?.slice(0, 5)].filter(Boolean).join(" - ") || "TBD";
 
@@ -293,9 +314,7 @@ export default function EventRegister() {
               <ul className="space-y-3.5 text-sm text-[#A1A1B5]">
                 <li className="flex items-center gap-3">
                   <Calendar className="h-4 w-4 text-[#22D3EE]" />
-                  {dateObj
-                    ? dateObj.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })
-                    : "Date TBD"}
+                  {formatEventDate(event.date, event.end_date, { day: "numeric", month: "long", year: "numeric" })}
                 </li>
                 <li className="flex items-center gap-3">
                   <Clock className="h-4 w-4 text-[#22D3EE]" /> {displayTime}
@@ -374,9 +393,12 @@ export default function EventRegister() {
                     <div className="flex items-center justify-between border-b border-[#5C49C6]/25 pb-4">
                       <h3 className="flex items-center gap-2 font-semibold text-[#F8FAFC]">
                         <Users className="h-5 w-5 text-[#22D3EE]" />
-                        Team Members ({members.length}/{event.max_team_size || 4})
+                        Team Members ({members.length}/{maxTeamSize})
+                        <span className="text-xs font-normal text-[#A1A1B5]">
+                          (Min {minTeamSize}, Max {maxTeamSize})
+                        </span>
                       </h3>
-                      {members.length < (event.max_team_size || 4) && (
+                      {members.length < maxTeamSize && (
                         <button type="button" onClick={addMember} className="btn btn-outline px-4 py-1.5 text-xs">
                           <Plus className="h-4 w-4" /> Add Member
                         </button>
@@ -408,7 +430,7 @@ export default function EventRegister() {
                               </button>
                             )}
                           </div>
-                          {members.length > 1 && (
+                          {members.length > minTeamSize && (
                             <button
                               type="button"
                               onClick={() => removeMember(index)}

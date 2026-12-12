@@ -131,8 +131,11 @@ export default function Home() {
   const nextUpcomingEvent = useMemo(() => {
     const now = Date.now();
     return [...events]
-      .filter((e) => e.date && new Date(e.date).getTime() > now)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0] || null;
+      .filter((e) => {
+        const startIso = e.event_start_at || e.date;
+        return startIso && new Date(startIso).getTime() > now;
+      })
+      .sort((a, b) => new Date(a.event_start_at || a.date).getTime() - new Date(b.event_start_at || b.date).getTime())[0] || null;
   }, [events]);
 
   // Interactive category filter chips for Upcoming Events section
@@ -222,7 +225,7 @@ export default function Home() {
         description={homePage?.description}
         buttonText={homePage?.cta_text}
         buttonUrl={homePage?.cta_url}
-        nextEvent={nextUpcomingEvent}
+        nextEvent={nextUpcomingEvent ? { ...nextUpcomingEvent, date: nextUpcomingEvent.event_start_at || nextUpcomingEvent.date } : null}
       />
 
       {/* Section 3: Live Platform Statistics */}

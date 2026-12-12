@@ -21,6 +21,7 @@ import CountdownTimer from "../../components/public/CountdownTimer";
 import Modal from "../../components/public/Modal";
 import { AmbientGlow, CosmicGrid, HudCorner } from "../../components/public/CosmicBackdrop";
 import { publicApi, resolveImageUrl } from "../../services/api";
+import { formatEventDate, formatIstDateTime, parseIstDate } from "../../lib/dateTime";
 
 export default function ChildEventDetails() {
   const { slug } = useParams();
@@ -64,16 +65,19 @@ export default function ChildEventDetails() {
   if (loading) return <Loader label="Loading event details..." />;
   if (error || !event) return <ErrorState message={error || "Event not found."} onRetry={load} />;
 
-  const dateObj = event.date ? new Date(event.date) : null;
+  const dateObj = parseIstDate(event.date, event.start_time || "00:00");
+  const startTarget = event.event_start_at || (dateObj ? dateObj.toISOString() : null);
   const displayTime =
     [event.start_time?.slice(0, 5), event.end_time?.slice(0, 5)].filter(Boolean).join(" - ") || "TBD";
 
   const actualStatus =
     event.effective_status || event.status || (dateObj && dateObj < new Date() ? "completed" : "upcoming");
-  const isRegOpen = Boolean(event.registration_enabled) && actualStatus === "registration_open";
-  const isCompleted = actualStatus === "completed";
-  const isRegClosed = actualStatus === "registration_closed";
-  const isFuture = dateObj && dateObj.getTime() > Date.now();
+  const isRegOpen = Boolean(event.registration_enabled) && (event.registration_open ?? actualStatus === "registration_open");
+  const isCompleted = actualStatus === "completed" || event.schedule_status === "completed";
+  const isActive = actualStatus === "ongoing" || event.schedule_status === "active";
+  const isRegClosed = !isRegOpen && (actualStatus === "registration_closed" || event.registration_status === "closed");
+  const isRegUpcoming = !isRegOpen && event.registration_status === "upcoming";
+  const isFuture = startTarget && new Date(startTarget).getTime() > Date.now();
 
   return (
     <>
@@ -115,6 +119,11 @@ export default function ChildEventDetails() {
             {(event.event_category?.name || event.category) && (
               <span className="rounded-full border border-[#5C49C6]/50 bg-[#1A1A64]/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
                 {event.event_category?.name || event.category}
+              </span>
+            )}
+            {isActive && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/60 bg-emerald-500/20 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-200">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-300" /> Active Now
               </span>
             )}
             {isRegOpen && (
@@ -215,12 +224,12 @@ export default function ChildEventDetails() {
                 Event Details
               </h3>
 
-              {isFuture && (
+              {isFuture && startTarget && (
                 <div className="mb-6 rounded-2xl border border-[#5C49C6]/35 bg-[#0B0930]/75 p-4">
                   <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22D3EE]">
                     Starts In
                   </p>
-                  <CountdownTimer targetDate={event.date} compact />
+                  <CountdownTimer targetDate={startTarget} compact />
                 </div>
               )}
 
@@ -232,8 +241,8 @@ export default function ChildEventDetails() {
                       Date
                     </span>
                     <span className="text-base font-semibold text-[#F8FAFC]">
-                      {dateObj
-                        ? dateObj.toLocaleDateString("en-US", {
+                      {event.date
+                        ? formatEventDate(event.date, event.end_date, {
                             weekday: "long",
                             day: "numeric",
                             month: "long",
@@ -289,8 +298,12 @@ export default function ChildEventDetails() {
                     Registration Closed
                   </div>
                 ) : (
-                  <div className="w-full rounded-full border border-[#5C49C6]/35 bg-[#0B0930]/60 py-3 text-center text-xs font-semibold uppercase tracking-wider text-[#F8FAFC]">
-                    {event.registration_enabled ? "Registration Opens Soon" : "No Registration Required"}
+                  <div className="w-full rounded-full border border-[#5C49C6]/35 bg-[#0B0930]/60 px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-[#F8FAFC]">
+                    {isRegUpcoming && (event.registration_start_at || event.registration_start_date)
+                      ? `Registration Opens ${formatIstDateTime(event.registration_start_at || event.registration_start_date)}`
+                      : event.registration_enabled
+                        ? "Registration Opens Soon"
+                        : "No Registration Required"}
                   </div>
                 )}
               </div>

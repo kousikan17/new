@@ -9,12 +9,14 @@ import ErrorState from "../../components/public/ErrorState";
 import { adminApi, resolveImageUrl, getParentEvents } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 import { DEFAULT_REGISTRATION_FIELDS, createCustomRegistrationField, normalizeRegistrationFields, validateRegistrationFields } from "../../lib/registrationFields";
+import { formatIstInput, toIstTimestamp, parseIstDate } from "../../lib/dateTime";
 
 const emptyForm = {
   title: "",
   short_description: "",
   full_description: "",
   date: "",
+  end_date: "",
   start_time: "",
   end_time: "",
   venue: "",
@@ -33,6 +35,7 @@ const emptyForm = {
   event_status: "draft",
   event_image: "",
   registration_type: "individual",
+  min_team_size: 1,
   max_team_size: 4,
   display_order: 0,
   custom_fields: DEFAULT_REGISTRATION_FIELDS,
@@ -51,12 +54,14 @@ export default function EventsManage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [sheetBusy, setSheetBusy] = useState(false);
+  const [sheetVerified, setSheetVerified] = useState(null);
 
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
   const { showToast } = useToast();
-  const sheetGenerating = Boolean(editing && form.google_sheet_gid === "__GENERATING__");
+  const sheetGenerating = Boolean(editing && (form.google_sheet_gid === "__GENERATING__" || sheetBusy));
   const fieldsLocked = Boolean(editing && (form.google_sheet_name || sheetGenerating));
 
   const load = () => {
@@ -80,17 +85,47 @@ export default function EventsManage() {
 
   const openCreate = () => {
     setEditing(null);
+    setSheetVerified(null);
     setForm(emptyForm);
     setModalOpen(true);
   };
 
+  const refreshSheetStatus = async (eventId, { silent = false } = {}) => {
+    try {
+      const res = await adminApi.getEventSheetStatus(eventId);
+      const status = res.data?.data;
+      if (status) {
+        setSheetVerified(Boolean(status.exists));
+        setForm((current) => ({
+          ...current,
+          google_sheet_name: status.exists ? status.sheet_name : "",
+          google_sheet_gid: status.exists ? status.sheet_gid : (status.generating ? "__GENERATING__" : ""),
+        }));
+        if (!silent) {
+          showToast(
+            status.exists
+              ? `Verified: worksheet "${status.sheet_name}" exists in Google Sheets`
+              : "Worksheet not found in Google Sheets. You can generate it now.",
+            status.exists ? "success" : "error"
+          );
+        }
+      }
+    } catch (err) {
+      if (!silent) {
+        showToast(err.response?.data?.message || "Could not verify Google Sheet status.", "error");
+      }
+    }
+  };
+
   const openEdit = (event) => {
     setEditing(event);
+    setSheetVerified(event.google_sheet_name ? null : false);
     setForm({
       title: event.title,
       short_description: event.short_description || "",
       full_description: event.full_description || "",
       date: event.date ? String(event.date).slice(0, 10) : "",
+      end_date: event.end_date ? String(event.end_date).slice(0, 10) : "",
       start_time: event.start_time || "",
       end_time: event.end_time || "",
       venue: event.venue || "",
@@ -100,12 +135,13 @@ export default function EventsManage() {
       coordinators: event.coordinators || "",
       contact_information: event.contact_information || "",
       registration_enabled: event.registration_enabled || false,
-      registration_start_date: event.registration_start_date ? String(event.registration_start_date).slice(0, 16) : "",
-      registration_end_date: event.registration_end_date ? String(event.registration_end_date).slice(0, 16) : "",
+      registration_start_date: formatIstInput(event.registration_start_date),
+      registration_end_date: formatIstInput(event.registration_end_date),
       maximum_participants: event.maximum_participants || "",
       registration_instructions: event.registration_instructions || "",
       registration_type: event.registration_type || "individual",
-      max_team_size: event.max_team_size || 4,
+      min_team_size: event.min_team_size ?? 1,
+      max_team_size: event.max_team_size ?? 4,
       featured: event.featured || false,
       event_status: event.event_status || "draft",
       event_image: event.event_image || "",
@@ -116,6 +152,9 @@ export default function EventsManage() {
       parent_event_id: event.parent_event_id || "",
     });
     setModalOpen(true);
+    if (event.google_sheet_name) {
+      refreshSheetStatus(event.id, { silent: true });
+    }
   };
 
   const handleChange = (e) => {
@@ -130,6 +169,43 @@ export default function EventsManage() {
       showToast(fieldError, "error");
       return;
     }
+
+    if (form.registration_enabled && form.registration_type !== "individual") {
+      const minSize = Number(form.min_team_size);
+      const maxSize = Number(form.max_team_size);
+      if (!Number.isInteger(maxSize) || maxSize < 1) {
+        showToast("Maximum team size must be a positive integer.", "error");
+        return;
+      }
+      if (!Number.isInteger(minSize) || minSize < 1) {
+        showToast("Minimum team size must be a positive integer.", "error");
+        return;
+      }
+      if (minSize > maxSize) {
+        showToast("Minimum team size cannot exceed maximum team size.", "error");
+        return;
+      }
+    }
+
+    if (form.date) {
+      const effectiveEndDate = form.end_date || form.date;
+      const startAt = parseIstDate(form.date, form.start_time || "00:00");
+      const endAt = parseIstDate(effectiveEndDate, form.end_time || "23:59");
+      if (startAt && endAt && endAt.getTime() < startAt.getTime()) {
+        showToast("End date and time cannot be earlier than start date and time.", "error");
+        return;
+      }
+    }
+
+    if (form.registration_start_date && form.registration_end_date) {
+      const regStart = new Date(toIstTimestamp(form.registration_start_date));
+      const regEnd = new Date(toIstTimestamp(form.registration_end_date));
+      if (regEnd.getTime() < regStart.getTime()) {
+        showToast("Registration end time cannot be earlier than registration start time.", "error");
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       const payload = { ...form };
@@ -139,17 +215,24 @@ export default function EventsManage() {
       // administrators do not manage them from this form.
       delete payload.slug;
       
-      // Clean up empty nullable fields
+      // Clean up empty nullable fields and convert datetimes to Asia/Kolkata (+05:30)
       if (!payload.date) payload.date = null;
-      if (!payload.registration_start_date) payload.registration_start_date = null;
-      if (!payload.registration_end_date) payload.registration_end_date = null;
+      if (!payload.end_date) payload.end_date = null;
+      payload.registration_start_date = payload.registration_start_date ? toIstTimestamp(payload.registration_start_date) : null;
+      payload.registration_end_date = payload.registration_end_date ? toIstTimestamp(payload.registration_end_date) : null;
       if (payload.maximum_participants === "") payload.maximum_participants = null;
       if (!payload.start_time) payload.start_time = null;
       if (!payload.end_time) payload.end_time = null;
       if (!payload.category_id) payload.category_id = null;
       if (!payload.parent_event_id) payload.parent_event_id = null;
       payload.display_order = Number(payload.display_order) || 0;
-      payload.max_team_size = Number(payload.max_team_size) || 4;
+      if (payload.registration_type === "individual") {
+        payload.min_team_size = 1;
+        payload.max_team_size = 1;
+      } else {
+        payload.min_team_size = Number(payload.min_team_size) || 1;
+        payload.max_team_size = Number(payload.max_team_size) || 4;
+      }
       
       // We are no longer using 'category' for parent mapping
       delete payload.category;
@@ -236,26 +319,42 @@ export default function EventsManage() {
     }
 
     try {
+       setSheetBusy(true);
        setSaving(true);
        const fields = normalizeRegistrationFields(form.custom_fields);
-       // Persist the current configuration first so Generate Sheet always
-       // reflects what the admin sees in this modal.
-       await adminApi.updateEvent(editing.id, { custom_fields: fields });
+       // Persist current registration configuration first so Generate Sheet reflects latest fields & team size
+       await adminApi.updateEvent(editing.id, {
+         custom_fields: fields,
+         registration_type: form.registration_type,
+         min_team_size: form.registration_type === "individual" ? 1 : (Number(form.min_team_size) || 1),
+         max_team_size: form.registration_type === "individual" ? 1 : (Number(form.max_team_size) || 4),
+       });
        const response = await adminApi.generateEventSheet(editing.id);
+       const sheetData = response.data?.data;
+       if (!sheetData?.sheet_name || sheetData?.verified === false) {
+         throw new Error("Could not verify worksheet creation in Google Spreadsheet.");
+       }
+       setSheetVerified(true);
        setForm((current) => ({
          ...current,
          custom_fields: fields,
-         google_sheet_name: response.data.data.sheet_name,
-         google_sheet_gid: response.data.data.sheet_gid,
+         google_sheet_name: sheetData.sheet_name,
+         google_sheet_gid: sheetData.sheet_gid,
        }));
-       showToast("Google Sheet Generated", "success");
+       showToast(
+         sheetData.already_existed
+           ? `Google Sheet "${sheetData.sheet_name}" already exists and is linked`
+           : `Google Sheet "${sheetData.sheet_name}" created and verified`,
+         "success"
+       );
        load();
     } catch (err) {
        if (sheetGenerating) {
          setForm((current) => ({ ...current, google_sheet_gid: "" }));
        }
-       showToast(err.response?.data?.message || "Failed to generate Google Sheet", "error");
+       showToast(err.response?.data?.message || err.message || "Failed to generate Google Sheet", "error");
     } finally {
+       setSheetBusy(false);
        setSaving(false);
     }
   };
@@ -314,6 +413,8 @@ export default function EventsManage() {
         const statuses = {
           'draft': { label: 'Draft', classes: 'bg-white/10 text-slate-500 border border-slate-200' },
           'published': { label: 'Published', classes: 'bg-blue-100 text-blue-700' },
+          'scheduled': { label: 'Scheduled', classes: 'bg-indigo-100 text-indigo-700' },
+          'ongoing': { label: 'Active Now', classes: 'bg-emerald-100 text-emerald-700' },
           'registration_open': { label: 'Reg Open', classes: 'bg-emerald-100 text-emerald-700' },
           'registration_closed': { label: 'Reg Closed', classes: 'bg-orange-100 text-orange-700' },
           'completed': { label: 'Completed', classes: 'bg-slate-100 text-slate-700' },
@@ -459,16 +560,20 @@ export default function EventsManage() {
                   </select>
                 </div>
                 <div>
-                  <label className="label">Date</label>
+                  <label className="label">Start Date</label>
                   <input type="date" name="date" value={form.date} onChange={handleChange} className="input" />
+                </div>
+                <div>
+                  <label className="label">End Date</label>
+                  <input type="date" name="end_date" value={form.end_date} min={form.date || undefined} onChange={handleChange} className="input" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="label">Start Time</label>
+                    <label className="label">Start Time (IST)</label>
                     <input type="time" name="start_time" value={form.start_time} onChange={handleChange} className="input" />
                   </div>
                   <div>
-                    <label className="label">End Time</label>
+                    <label className="label">End Time (IST)</label>
                     <input type="time" name="end_time" value={form.end_time} onChange={handleChange} className="input" />
                   </div>
                 </div>
@@ -512,19 +617,23 @@ export default function EventsManage() {
                     </select>
                   </div>
                   <div>
+                    <label className="label">Min Team Size</label>
+                    <input type="number" name="min_team_size" value={form.registration_type === "individual" ? 1 : form.min_team_size} onChange={handleChange} min="1" disabled={form.registration_type === 'individual'} className="input" placeholder="1" />
+                  </div>
+                  <div>
                     <label className="label">Max Team Size</label>
-                    <input type="number" name="max_team_size" value={form.max_team_size} onChange={handleChange} max="4" min="1" disabled={form.registration_type === 'individual'} className="input" placeholder="Up to 4" />
+                    <input type="number" name="max_team_size" value={form.registration_type === "individual" ? 1 : form.max_team_size} onChange={handleChange} min="1" disabled={form.registration_type === 'individual'} className="input" placeholder="e.g. 4, 6, 10, 20" />
                   </div>
                   <div>
                     <label className="label">Max Participants</label>
-                    <input type="number" name="maximum_participants" value={form.maximum_participants} onChange={handleChange} className="input" placeholder="Unlimited" />
+                    <input type="number" name="maximum_participants" value={form.maximum_participants} onChange={handleChange} min="1" className="input" placeholder="Unlimited" />
                   </div>
                   <div>
-                    <label className="label">Reg. Start Time</label>
+                    <label className="label">Reg. Start Time (IST)</label>
                     <input type="datetime-local" name="registration_start_date" value={form.registration_start_date} onChange={handleChange} className="input" />
                   </div>
                   <div>
-                    <label className="label">Reg. End Time</label>
+                    <label className="label">Reg. End Time (IST)</label>
                     <input type="datetime-local" name="registration_end_date" value={form.registration_end_date} onChange={handleChange} className="input" />
                   </div>
                   <div className="col-span-3">
@@ -624,9 +733,16 @@ export default function EventsManage() {
             <div className="p-6 rounded-xl border border-white/10 bg-black/20 space-y-5">
                <h3 className="font-semibold text-white">Google Sheet Tab</h3>
                 {form.google_sheet_name ? (
-                  <div className="text-sm text-slate-300 bg-black/30 border border-white/5 p-4 rounded-lg flex items-center justify-between">
-                  <span>Status: <strong className="text-emerald-500">Google Sheet Generated</strong></span>
-                     <span>Sheet Name: <strong>{form.google_sheet_name}</strong></span>
+                  <div className="text-sm text-slate-300 bg-black/30 border border-white/5 p-4 rounded-lg flex flex-wrap items-center justify-between gap-3">
+                    <span>
+                      Status: <strong className="text-emerald-500">{sheetVerified === true ? "Created & Verified" : "Created"}</strong>
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span>Sheet Name: <strong>{form.google_sheet_name}</strong></span>
+                      <button type="button" onClick={() => refreshSheetStatus(editing.id)} disabled={saving} className="btn-outline text-xs px-3 py-1">
+                        Verify
+                      </button>
+                    </div>
                   </div>
                 ) : sheetGenerating ? (
                   <div className="text-sm text-slate-300 bg-black/30 border border-white/5 p-4 rounded-lg flex items-center justify-between">
@@ -636,7 +752,9 @@ export default function EventsManage() {
                ) : (
                   <div className="text-sm text-slate-300 bg-black/30 border border-white/5 p-4 rounded-lg flex items-center justify-between">
                      <span>Status: <strong className="text-slate-400">Not Created</strong></span>
-                  <button type="button" onClick={generateSheet} disabled={saving || fieldsLocked} className="btn-primary text-sm px-4 py-1.5">Generate Sheet</button>
+                  <button type="button" onClick={generateSheet} disabled={saving || sheetBusy || fieldsLocked} className="btn-primary text-sm px-4 py-1.5">
+                    {sheetBusy ? <><Loader2 className="h-4 w-4 animate-spin" /> Generating...</> : "Generate Sheet"}
+                  </button>
                   </div>
                )}
             </div>

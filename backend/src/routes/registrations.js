@@ -2,7 +2,7 @@ const express = require("express");
 const { supabase } = require("../lib/supabase");
 const { requireToken } = require("../middleware/auth");
 const asyncHandler = require("../middleware/asyncHandler");
-const { calculateEventState } = require("../lib/eventState");
+const { calculateEventSchedule } = require("../lib/eventState");
 const { syncToAppsScript } = require("../lib/appsScript");
 const { normalizeRegistrationFields, getFieldValue } = require("../lib/registrationFields");
 
@@ -42,19 +42,32 @@ router.post(
     const { data: event, error: eventError } = await supabase.from("events").select("*").eq("id", event_id).single();
     if (eventError || !event) return res.status(404).json({ success: false, message: "Event not found" });
     
-    const effective_status = calculateEventState(event);
-    if (effective_status !== 'registration_open') return res.status(400).json({ success: false, message: "Registration is not open" });
+    const schedule = calculateEventSchedule(event);
+    if (!event.registration_enabled || !schedule.registration_open) {
+      let msg = "Registration is not open.";
+      if (schedule.schedule_status === "completed") {
+        msg = "Event has already ended. Registration is closed.";
+      } else if (schedule.registration_status === "upcoming") {
+        msg = "Registration has not opened yet.";
+      } else if (schedule.registration_status === "closed") {
+        msg = "Registration has closed.";
+      }
+      return res.status(400).json({ success: false, message: msg });
+    }
 
     const isTeam = registration_type === 'team';
     let finalMembers = [];
     const requiredFields = getRequiredRegistrationFields(event);
+    const minTeamSize = Math.max(1, Number(event.min_team_size) || 1);
+    const maxTeamSize = Math.max(minTeamSize, Number(event.max_team_size) || 4);
     
     if (isTeam) {
        if (event.registration_type === 'individual') return res.status(400).json({ success: false, message: "Event does not support team registration" });
        if (!team_name || !members || !Array.isArray(members) || members.length === 0) {
           return res.status(400).json({ success: false, message: "Missing team details" });
        }
-       if (members.length > (event.max_team_size || 4)) return res.status(400).json({ success: false, message: `Maximum team size is ${event.max_team_size || 4}` });
+       if (members.length < minTeamSize) return res.status(400).json({ success: false, message: `Minimum team size is ${minTeamSize}` });
+       if (members.length > maxTeamSize) return res.status(400).json({ success: false, message: `Maximum team size is ${maxTeamSize}` });
        const leaders = members.filter(m => m.is_team_leader);
        if (leaders.length !== 1) return res.status(400).json({ success: false, message: "Team must have exactly one leader" });
        

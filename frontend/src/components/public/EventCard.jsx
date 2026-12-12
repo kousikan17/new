@@ -3,29 +3,32 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Calendar, MapPin, ArrowRight, Sparkles, Cpu } from "lucide-react";
 import { resolveImageUrl } from "../../services/api";
+import { formatEventDate, parseIstDate } from "../../lib/dateTime";
 
 export default function EventCard({ event, index = 0 }) {
   const [imageError, setImageError] = useState(false);
-  const dateObj = event.date ? new Date(event.date) : null;
-  const formattedDate = dateObj
-    ? dateObj.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })
-    : "Date TBD";
+  const dateObj = parseIstDate(event.date);
+  const formattedDate = formatEventDate(event.date, event.end_date);
 
   const status = event.effective_status || event.status || (dateObj && dateObj < new Date() ? "completed" : "upcoming");
-  const isRegistrationOpen = Boolean(event.registration_enabled) && status === "registration_open";
+  const isRegistrationOpen = Boolean(event.registration_enabled) && (event.registration_open ?? status === "registration_open");
   const detailUrl = event.is_parent_event ? `/events/${event.slug}` : `/event/${event.slug}`;
 
   const categoryName = event.event_category?.name || event.category || "Event";
 
   const statusBadge = event.is_parent_event
     ? { label: "Multi-Event Series", cls: "border-[#22D3EE]/50 bg-[#22D3EE]/15 text-[#22D3EE]" }
-    : isRegistrationOpen
-      ? { label: "Registration Open", cls: "border-[#F43F75]/60 bg-[#F43F75]/20 text-[#F8FAFC]" }
-      : status === "completed"
-        ? { label: "Completed", cls: "border-white/15 bg-[#0B0930]/75 text-[#A1A1B5]" }
-        : status === "registration_closed"
-          ? { label: "Registration Closed", cls: "border-[#5C49C6]/45 bg-[#1A1A64]/80 text-[#A1A1B5]" }
-          : { label: "Upcoming", cls: "border-[#5C49C6]/50 bg-[#5C49C6]/25 text-[#F8FAFC]" };
+    : status === "ongoing" || event.schedule_status === "active"
+      ? { label: "Active Now", cls: "border-emerald-400/60 bg-emerald-500/20 text-emerald-200" }
+      : isRegistrationOpen
+        ? { label: "Registration Open", cls: "border-[#F43F75]/60 bg-[#F43F75]/20 text-[#F8FAFC]" }
+        : status === "completed" || event.schedule_status === "completed"
+          ? { label: "Completed", cls: "border-white/15 bg-[#0B0930]/75 text-[#A1A1B5]" }
+          : status === "registration_closed" || event.registration_status === "closed"
+            ? { label: "Registration Closed", cls: "border-[#5C49C6]/45 bg-[#1A1A64]/80 text-[#A1A1B5]" }
+            : status === "scheduled" || event.schedule_status === "scheduled"
+              ? { label: "Scheduled", cls: "border-[#5C49C6]/50 bg-[#5C49C6]/25 text-[#F8FAFC]" }
+              : { label: "Upcoming", cls: "border-[#5C49C6]/50 bg-[#5C49C6]/25 text-[#F8FAFC]" };
 
   return (
     <motion.article
