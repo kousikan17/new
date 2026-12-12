@@ -509,6 +509,7 @@ router.get(
         exists: Boolean(verifyRes.exists),
         sheet_name: verifyRes.exists ? (verifyRes.sheet_name || sheetName) : "",
         sheet_gid: verifyRes.exists ? (verifyRes.sheet_gid || event.google_sheet_gid || "") : "",
+        spreadsheet_url: verifyRes.spreadsheet_url || "",
         sheets: verifyRes.sheets || [],
       },
     });
@@ -592,6 +593,7 @@ router.post(
           sheet_gid,
           already_existed: Boolean(syncRes.already_existed),
           verified: true,
+          spreadsheet_url: syncRes.spreadsheet_url || "",
           sheets: syncRes.sheets || [],
         },
       });

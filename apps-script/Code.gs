@@ -5,6 +5,8 @@
 * DO NOT CALL FROM FRONTEND.
 */
 
+const DEFAULT_SPREADSHEET_ID = "1HEGwbNLPSHeY1gnOTyhzyM6D0a80uk0dtlDQW2sv0VE";
+
 const SHEETS = {
   EVENTS: "Events",
   REGISTRATIONS: "Registrations",
@@ -14,21 +16,29 @@ const SHEETS = {
 function getConfig_() {
   const props = PropertiesService.getScriptProperties();
   return {
-    spreadsheetId: props.getProperty("SPREADSHEET_ID"),
-    integrationSecret: props.getProperty("INTEGRATION_SECRET")
+    spreadsheetId: (props.getProperty("SPREADSHEET_ID") || "").trim() || DEFAULT_SPREADSHEET_ID,
+    integrationSecret: (props.getProperty("INTEGRATION_SECRET") || "").trim()
   };
 }
 
-function getSpreadsheet_() {
+function getSpreadsheet_(overrideId) {
   const { spreadsheetId } = getConfig_();
-  if (spreadsheetId) {
-    try {
-      return SpreadsheetApp.openById(spreadsheetId);
-    } catch (e) {
-      Logger.log("Failed to open spreadsheet by ID: " + e);
-    }
+  const targetId = (overrideId || "").trim() || spreadsheetId;
+  if (!targetId) {
+    return null;
   }
-  return SpreadsheetApp.getActiveSpreadsheet();
+  try {
+    return SpreadsheetApp.openById(targetId);
+  } catch (e) {
+    Logger.log("Failed to open spreadsheet by ID (" + targetId + "): " + e);
+    return null;
+  }
+}
+
+function buildSpreadsheetUrl_(ss, gid) {
+  if (!ss) return "";
+  const baseUrl = ss.getUrl() || ("https://docs.google.com/spreadsheets/d/" + ss.getId() + "/edit");
+  return gid ? (baseUrl + "#gid=" + gid) : baseUrl;
 }
 
 function doPost(e) {
@@ -346,8 +356,8 @@ function createEventSheet_(payload) {
   } = payload || {};
   if (!event_id || !event_title) return jsonResponse_({ success: false, message: "Missing event_id or event_title." });
   
-  const ss = getSpreadsheet_();
-  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found. Check SPREADSHEET_ID in Script Properties." });
+  const ss = getSpreadsheet_(payload.spreadsheet_id);
+  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found or inaccessible. Check SPREADSHEET_ID (" + getConfig_().spreadsheetId + ")." });
 
   const normalizedMaxTeam = Math.max(1, parseInt(max_team_size, 10) || 4);
   const createdSheets = [];
@@ -387,25 +397,34 @@ function createEventSheet_(payload) {
     already_existed: !anyNewlyCreated,
     sheet_name: baseName,
     sheet_gid: primaryGid,
+    spreadsheet_id: ss.getId(),
+    spreadsheet_url: buildSpreadsheetUrl_(ss, primaryGid),
     sheets: createdSheets,
   });
 }
 
 function verifyEventSheet_(payload) {
-  const { google_sheet_name, registration_type = "both" } = payload || {};
-  if (!google_sheet_name) {
-    return jsonResponse_({ success: true, exists: false, sheets: [] });
-  }
+  const { google_sheet_name, event_title, event_id, registration_type = "both", spreadsheet_id } = payload || {};
+  const ss = getSpreadsheet_(spreadsheet_id);
+  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found or inaccessible. Check SPREADSHEET_ID (" + getConfig_().spreadsheetId + ")." });
 
-  const ss = getSpreadsheet_();
-  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found. Check SPREADSHEET_ID in Script Properties." });
+  let baseName = google_sheet_name || "";
+  if (!baseName && event_title) {
+    baseName = String(event_title).replace(/[\:\/\?\*\[\]]/g, "").substring(0, 80).trim();
+  }
+  if (!baseName && event_id) {
+    baseName = "Event " + String(event_id).substring(0, 8);
+  }
+  if (!baseName) {
+    return jsonResponse_({ success: true, exists: false, sheet_name: "", sheet_gid: "", spreadsheet_url: buildSpreadsheetUrl_(ss), sheets: [] });
+  }
 
   const candidates = [];
   if (registration_type === "individual" || registration_type === "both") {
-    candidates.push(google_sheet_name + " - Individual");
+    candidates.push(baseName + " - Individual");
   }
   if (registration_type === "team" || registration_type === "both") {
-    candidates.push(google_sheet_name + " - Team");
+    candidates.push(baseName + " - Team");
   }
 
   const existing = [];
@@ -416,11 +435,14 @@ function verifyEventSheet_(payload) {
     }
   });
 
+  const primaryGid = existing.length > 0 ? existing[0].gid : "";
   return jsonResponse_({
     success: true,
     exists: existing.length > 0,
-    sheet_name: existing.length > 0 ? google_sheet_name : "",
-    sheet_gid: existing.length > 0 ? existing[0].gid : "",
+    sheet_name: existing.length > 0 ? baseName : "",
+    sheet_gid: primaryGid,
+    spreadsheet_id: ss.getId(),
+    spreadsheet_url: buildSpreadsheetUrl_(ss, primaryGid),
     sheets: existing,
   });
 }
@@ -430,7 +452,8 @@ function syncEvent_(payload) {
     return jsonResponse_({ success: false, message: "Missing event id." });
   }
 
-  const ss = getSpreadsheet_();
+  const ss = getSpreadsheet_(payload.spreadsheet_id);
+  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found or inaccessible. Check SPREADSHEET_ID." });
   let sheet = ss.getSheetByName(SHEETS.EVENTS);
   const baseHeaders = ["event_id", "title", "status", "date", "venue", "created_at"];
   const extraHeaders = ["slug", "category", "short_description", "event_image", "updated_at"];
@@ -502,7 +525,12 @@ function syncEvent_(payload) {
     sheet.appendRow(rowData);
   }
   
-  return jsonResponse_({ success: true, sheet_name: sheet.getName() });
+  return jsonResponse_({
+    success: true,
+    sheet_name: sheet.getName(),
+    spreadsheet_id: ss.getId(),
+    spreadsheet_url: buildSpreadsheetUrl_(ss, String(sheet.getSheetId())),
+  });
 }
 
 function archiveEvent_(payload) {
@@ -515,7 +543,8 @@ function deleteEvent_(payload) {
   const { eventId } = payload || {};
   if (!eventId) return jsonResponse_({ success: false, message: "Missing eventId." });
   
-  const ss = getSpreadsheet_();
+  const ss = getSpreadsheet_(payload.spreadsheet_id);
+  if (!ss) return jsonResponse_({ success: false, message: "Spreadsheet not found or inaccessible. Check SPREADSHEET_ID." });
   const sheet = ss.getSheetByName(SHEETS.EVENTS);
   if (!sheet) return jsonResponse_({ success: true, message: "Events sheet not created yet; nothing to delete." });
   
@@ -574,16 +603,26 @@ function deleteRegistration_(payload) {
 function healthCheck_() {
   try {
     const ss = getSpreadsheet_();
+    if (!ss) {
+      return jsonResponse_({
+        success: false,
+        message: "Spreadsheet not found or inaccessible. Check SPREADSHEET_ID.",
+        spreadsheetAccessible: false,
+      });
+    }
     return jsonResponse_({
       success: true,
       message: "Spreadsheet access verified.",
       spreadsheetAccessible: true,
+      spreadsheet_id: ss.getId(),
+      spreadsheet_name: ss.getName(),
+      spreadsheet_url: buildSpreadsheetUrl_(ss),
       totalTabs: ss.getSheets().length
     });
   } catch (err) {
     return jsonResponse_({
       success: false,
-      message: "Spreadsheet access failed.",
+      message: "Spreadsheet access failed: " + String(err),
       spreadsheetAccessible: false
     });
   }

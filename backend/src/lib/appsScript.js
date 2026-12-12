@@ -55,7 +55,12 @@ async function syncToAppsScript(action, payload, { retries = 1 } = {}) {
     return { attempted: false, success: false, message: "APPS_SCRIPT_SECRET not configured" };
   }
 
-  const body = { action, secret, payload };
+  const spreadsheetId = String(process.env.SPREADSHEET_ID || "").trim();
+  const enrichedPayload = spreadsheetId && payload && typeof payload === "object" && !Array.isArray(payload)
+    ? { spreadsheet_id: spreadsheetId, ...payload }
+    : payload;
+
+  const body = { action, secret, payload: enrichedPayload };
   let lastError = null;
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {

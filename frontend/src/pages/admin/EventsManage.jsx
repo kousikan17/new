@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, Search, Loader2, Eye, EyeOff, Star, StarOff, Copy, RefreshCw } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Loader2, Eye, EyeOff, Star, StarOff, Copy, RefreshCw, ExternalLink } from "lucide-react";
 import DataTable from "../../components/admin/DataTable";
 import ConfirmDialog from "../../components/admin/ConfirmDialog";
 import ImageUploadField from "../../components/admin/ImageUploadField";
@@ -56,6 +56,7 @@ export default function EventsManage() {
   const [saving, setSaving] = useState(false);
   const [sheetBusy, setSheetBusy] = useState(false);
   const [sheetVerified, setSheetVerified] = useState(null);
+  const [spreadsheetUrl, setSpreadsheetUrl] = useState("");
 
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -86,6 +87,7 @@ export default function EventsManage() {
   const openCreate = () => {
     setEditing(null);
     setSheetVerified(null);
+    setSpreadsheetUrl("");
     setForm(emptyForm);
     setModalOpen(true);
   };
@@ -96,6 +98,7 @@ export default function EventsManage() {
       const status = res.data?.data;
       if (status) {
         setSheetVerified(Boolean(status.exists));
+        setSpreadsheetUrl(status.spreadsheet_url || "");
         setForm((current) => ({
           ...current,
           google_sheet_name: status.exists ? status.sheet_name : "",
@@ -120,6 +123,7 @@ export default function EventsManage() {
   const openEdit = (event) => {
     setEditing(event);
     setSheetVerified(event.google_sheet_name ? null : false);
+    setSpreadsheetUrl("");
     setForm({
       title: event.title,
       short_description: event.short_description || "",
@@ -335,6 +339,7 @@ export default function EventsManage() {
          throw new Error("Could not verify worksheet creation in Google Spreadsheet.");
        }
        setSheetVerified(true);
+       setSpreadsheetUrl(sheetData.spreadsheet_url || "");
        setForm((current) => ({
          ...current,
          custom_fields: fields,
@@ -733,16 +738,36 @@ export default function EventsManage() {
             <div className="p-6 rounded-xl border border-white/10 bg-black/20 space-y-5">
                <h3 className="font-semibold text-white">Google Sheet Tab</h3>
                 {form.google_sheet_name ? (
-                  <div className="text-sm text-slate-300 bg-black/30 border border-white/5 p-4 rounded-lg flex flex-wrap items-center justify-between gap-3">
-                    <span>
-                      Status: <strong className="text-emerald-500">{sheetVerified === true ? "Created & Verified" : "Created"}</strong>
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <span>Sheet Name: <strong>{form.google_sheet_name}</strong></span>
-                      <button type="button" onClick={() => refreshSheetStatus(editing.id)} disabled={saving} className="btn-outline text-xs px-3 py-1">
-                        Verify
-                      </button>
+                  <div className="text-sm text-slate-300 bg-black/30 border border-white/5 p-4 rounded-lg space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span>
+                        Status: <strong className="text-emerald-500">{sheetVerified === true ? "Created & Verified" : "Created"}</strong>
+                      </span>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span>Sheet Name: <strong>{form.google_sheet_name}</strong></span>
+                        <button type="button" onClick={() => refreshSheetStatus(editing.id)} disabled={saving} className="btn-outline text-xs px-3 py-1">
+                          Verify
+                        </button>
+                        {spreadsheetUrl && (
+                          <a
+                            href={spreadsheetUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-primary text-xs px-3 py-1 inline-flex items-center gap-1.5"
+                          >
+                            Open Spreadsheet <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
                     </div>
+                    {spreadsheetUrl && (
+                      <p className="text-xs text-slate-400 break-all">
+                        Spreadsheet URL:{" "}
+                        <a href={spreadsheetUrl} target="_blank" rel="noreferrer" className="text-cyan-300 underline hover:text-cyan-200">
+                          {spreadsheetUrl}
+                        </a>
+                      </p>
+                    )}
                   </div>
                 ) : sheetGenerating ? (
                   <div className="text-sm text-slate-300 bg-black/30 border border-white/5 p-4 rounded-lg flex items-center justify-between">
