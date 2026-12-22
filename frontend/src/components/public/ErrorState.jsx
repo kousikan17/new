@@ -1,7 +1,12 @@
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
+const ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || "/admin";
+
 export default function ErrorState({ message = "Something went wrong.", onRetry }) {
-  const isAdmin = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+  const isAdmin =
+    typeof window !== "undefined" &&
+    (window.location.pathname.startsWith(ADMIN_PATH) ||
+      window.location.pathname.startsWith("/admin"));
 
   if (isAdmin) {
     return (
@@ -22,12 +27,12 @@ export default function ErrorState({ message = "Something went wrong.", onRetry 
   }
 
   return (
-    <div className="nexus-card mt-6 flex flex-col items-center justify-center gap-5 border-[#F43F75]/35 px-6 py-24 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#F43F75]/40 bg-[#F43F75]/15 text-[#F43F75] shadow-[0_0_24px_rgba(244,63,117,0.2)]">
+    <div className="nexus-card mt-6 flex flex-col items-center justify-center gap-5 border-red-200 px-6 py-24 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-700">
         <AlertTriangle className="h-7 w-7" />
       </div>
       <div>
-        <p className="mx-auto mb-6 max-w-md text-base text-[#F8FAFC]">{message}</p>
+        <p className="mx-auto mb-6 max-w-md text-base text-[#29231D]">{message}</p>
         {onRetry && (
           <button onClick={onRetry} className="btn btn-outline">
             <RefreshCw className="h-4 w-4" /> Try again

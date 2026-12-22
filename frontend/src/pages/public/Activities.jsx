@@ -61,34 +61,34 @@ export default function Activities() {
         description="Explore the range of technical activities run by CTUG Association — workshops, hackathons, seminars, and more."
       />
 
-      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-14 text-center sm:pt-24 sm:pb-16">
-        <CosmicGrid />
+      <section className="relative overflow-hidden border-b border-[#4A3827] bg-mocha-hero pt-16 pb-14 text-center text-[#FFFAF2] sm:pt-24 sm:pb-16">
+        <CosmicGrid className="opacity-20" />
         <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
         <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
         <div className="container-page relative z-10 flex flex-col items-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Sparkles className="h-3.5 w-3.5" /> Workshops & Labs
           </span>
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
+            className="font-display text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl"
           >
-            Technical <span className="text-[#22D3EE]">Activities</span>
+            Technical <span className="text-[#F4D9A0]">Activities</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
-            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
+            className="mt-4 max-w-2xl text-base text-[#FFFAF2]/85 sm:text-lg"
           >
             Hands-on workshops, technical seminars, hackathons, and skill development initiatives across the academic year.
           </motion.p>
 
           <div className="mt-8 w-full max-w-xl">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#22D3EE]" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B4632]" />
               <input
                 type="search"
                 value={search}
@@ -102,7 +102,7 @@ export default function Activities() {
                   type="button"
                   onClick={() => setSearch("")}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A1A1B5] hover:text-[#F8FAFC]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#756B60] hover:text-[#29231D]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -120,8 +120,8 @@ export default function Activities() {
                   onClick={() => setCategory(c)}
                   className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
                     active
-                      ? "border-[#22D3EE] bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_18px_rgba(34,211,238,0.28)]"
-                      : "border-[#5C49C6]/35 bg-[#0B0930]/60 text-[#A1A1B5] hover:border-[#22D3EE]/50 hover:text-[#F8FAFC]"
+                      ? "border-[#C8792C] bg-[#C8792C] text-[#29231D] shadow-sm"
+                      : "border-[#F4D9A0]/35 bg-[#4A3827] text-[#FFFAF2] hover:border-[#F4D9A0] hover:bg-[#F4D9A0] hover:text-[#5B4632]"
                   }`}
                 >
                   {c}

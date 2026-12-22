@@ -125,26 +125,26 @@ export default function Events() {
       />
 
       {/* Hero Header */}
-      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-14 text-center sm:pt-24 sm:pb-16">
-        <CosmicGrid />
+      <section className="relative overflow-hidden border-b border-[#4A3827] bg-mocha-hero pt-16 pb-14 text-center text-[#FFFAF2] sm:pt-24 sm:pb-16">
+        <CosmicGrid className="opacity-20" />
         <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
         <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
         <div className="container-page relative z-10 flex flex-col items-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Sparkles className="h-3.5 w-3.5" /> Event Discovery
           </span>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl">
-            CTUG <span className="text-[#22D3EE]">Events</span>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl">
+            CTUG <span className="text-[#F4D9A0]">Events</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base text-[#FFFAF2]/85 sm:text-lg">
             Explore workshops, hackathons, flagship series, and technical competitions across CTUG.
           </p>
 
           {/* Search Bar */}
           <div className="mt-8 w-full max-w-xl">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#22D3EE]" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B4632]" />
               <input
                 type="search"
                 value={search}
@@ -158,7 +158,7 @@ export default function Events() {
                   type="button"
                   onClick={() => setSearch("")}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A1A1B5] hover:text-[#F8FAFC]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#756B60] hover:text-[#29231D]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -180,8 +180,8 @@ export default function Events() {
                     onClick={() => selectCategory(tab.key)}
                     className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
                       isActive
-                        ? "border-[#22D3EE] bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_18px_rgba(34,211,238,0.28)]"
-                        : "border-[#5C49C6]/35 bg-[#0B0930]/60 text-[#A1A1B5] hover:border-[#22D3EE]/50 hover:text-[#F8FAFC]"
+                        ? "border-[#C8792C] bg-[#C8792C] text-[#29231D] shadow-sm"
+                        : "border-[#F4D9A0]/35 bg-[#4A3827] text-[#FFFAF2] hover:border-[#F4D9A0] hover:bg-[#F4D9A0] hover:text-[#5B4632]"
                     }`}
                   >
                     {tab.label}
@@ -215,14 +215,14 @@ export default function Events() {
           <div className="flex flex-col gap-16">
             {Object.entries(groupedEvents).map(([category, list]) => (
               <div key={category} className="flex flex-col">
-                <div className="mb-7 flex items-center justify-between border-b border-[#5C49C6]/25 pb-4">
+                <div className="mb-7 flex items-center justify-between border-b border-[#E8DCC8] pb-4">
                   <div className="flex items-center gap-3">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#22D3EE] shadow-[0_0_10px_#22D3EE]" />
-                    <h2 className="font-display text-2xl font-bold capitalize text-[#F8FAFC] sm:text-3xl">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#C8792C]" />
+                    <h2 className="font-display text-2xl font-bold capitalize text-[#5B4632] sm:text-3xl">
                       {category}
                     </h2>
                   </div>
-                  <span className="rounded-full border border-[#5C49C6]/40 bg-[#1A1A64]/65 px-3.5 py-1 text-xs font-semibold text-[#22D3EE]">
+                  <span className="rounded-full border border-[#E8DCC8] bg-[#F4D9A0]/60 px-3.5 py-1 text-xs font-semibold text-[#5B4632]">
                     {list.length} {list.length === 1 ? "Event" : "Events"}
                   </span>
                 </div>

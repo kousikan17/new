@@ -40,19 +40,19 @@ const PILLARS = [
     icon: Lightbulb,
     title: "Innovation",
     desc: "Original engineering prototypes, modern frameworks, and creative problem-solving beyond classroom theory.",
-    accent: "text-[#22D3EE] border-[#22D3EE]/35 bg-[#22D3EE]/10",
+    accent: "text-[#5B4632] border-[#E8DCC8] bg-[#F4D9A0]/60",
   },
   {
     icon: Handshake,
     title: "Collaboration",
     desc: "Cross-year and cross-disciplinary student teams building together with mentors and peers.",
-    accent: "text-[#5C49C6] border-[#5C49C6]/45 bg-[#5C49C6]/15",
+    accent: "text-[#29231D] border-[#C8792C]/40 bg-[#C8792C]/20",
   },
   {
     icon: Target,
     title: "Technical Excellence",
     desc: "Disciplined execution across hackathons, workshops, seminars, and inter-collegiate showcases.",
-    accent: "text-[#F43F75] border-[#F43F75]/40 bg-[#F43F75]/15",
+    accent: "text-[#F4D9A0] border-[#5B4632] bg-[#5B4632]",
   },
 ];
 
@@ -248,17 +248,17 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-5"
           >
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#22D3EE]">
-              <Compass className="h-3.5 w-3.5" /> About CTUG
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E8DCC8] bg-[#F4D9A0]/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#5B4632]">
+              <Compass className="h-3.5 w-3.5 text-[#C8792C]" /> About CTUG
             </span>
-            <h2 className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl">
+            <h2 className="font-display text-4xl font-bold tracking-tight text-[#5B4632] sm:text-5xl">
               BUILD.{" "}
-              <span className="bg-gradient-to-r from-[#22D3EE] to-[#5C49C6] bg-clip-text text-transparent">
+              <span className="text-[#C8792C]">
                 INNOVATE.
               </span>{" "}
               INSPIRE.
             </h2>
-            <p className="mt-5 text-base leading-relaxed text-[#A1A1B5] sm:text-lg">
+            <p className="mt-5 text-base leading-relaxed text-[#756B60] sm:text-lg">
               CTUG Association is a student-driven technology organization at CTUG Institute of Technology. We unite
               curious engineers, designers, and problem solvers through hands-on labs, hackathons, technical seminars,
               and industry collaboration.
@@ -287,8 +287,8 @@ export default function Home() {
                 <span className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl border ${p.accent}`}>
                   <p.icon className="h-6 w-6" />
                 </span>
-                <h3 className="font-display text-xl font-bold text-[#F8FAFC]">{p.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#A1A1B5]">{p.desc}</p>
+                <h3 className="font-display text-xl font-bold text-[#5B4632]">{p.title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#756B60]">{p.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -328,8 +328,8 @@ export default function Home() {
                     onClick={() => setSelectedEventCat(cat)}
                     className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
                       active
-                        ? "border-[#22D3EE] bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_18px_rgba(34,211,238,0.28)]"
-                        : "border-[#5C49C6]/35 bg-[#1A1A64]/45 text-[#A1A1B5] hover:border-[#22D3EE]/50 hover:text-[#F8FAFC]"
+                        ? "border-[#5B4632] bg-[#5B4632] text-[#FFFFFF] shadow-sm"
+                        : "border-[#E8DCC8] bg-[#FFFFFF] text-[#5B4632] hover:border-[#C8792C] hover:bg-[#F4D9A0]/40"
                     }`}
                   >
                     {cat}
@@ -346,9 +346,9 @@ export default function Home() {
               <ErrorState message={apiError} onRetry={loadData} />
             ) : filteredEvents.length === 0 ? (
               <div className="nexus-card p-12 text-center">
-                <CalendarDays className="mx-auto mb-4 h-10 w-10 text-[#22D3EE]/60" />
-                <h3 className="font-display text-xl font-bold text-[#F8FAFC]">No events in this filter yet</h3>
-                <p className="mt-2 text-sm text-[#A1A1B5]">
+                <CalendarDays className="mx-auto mb-4 h-10 w-10 text-[#C8792C]" />
+                <h3 className="font-display text-xl font-bold text-[#5B4632]">No events in this filter yet</h3>
+                <p className="mt-2 text-sm text-[#756B60]">
                   Switch categories or check the full events directory for upcoming schedules.
                 </p>
               </div>
@@ -364,8 +364,8 @@ export default function Home() {
       </section>
 
       {/* Section 6: Event Categories */}
-      <section className="relative border-y border-[#5C49C6]/25 bg-[#1A1A64]/25 py-20 lg:py-24">
-        <CosmicGrid className="opacity-25" />
+      <section className="relative border-y border-[#E8DCC8] bg-[#F4D9A0]/20 py-20 lg:py-24">
+        <CosmicGrid className="opacity-35" />
         <div className="container-page relative z-10">
           <SectionTitle
             eyebrow="Tracks & Disciplines"
@@ -389,21 +389,21 @@ export default function Home() {
                   >
                     <div>
                       <div className="mb-5 flex items-center justify-between">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#5C49C6]/45 bg-[#2C2A89]/60 text-[#22D3EE] transition-transform duration-300 group-hover:scale-105">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632] transition-transform duration-300 group-hover:scale-105">
                           <Code2 className="h-5 w-5" />
                         </span>
-                        <span className="rounded-full border border-[#5C49C6]/40 bg-[#0B0930]/75 px-3 py-1 text-xs font-semibold text-[#22D3EE]">
+                        <span className="rounded-full border border-[#E8DCC8] bg-[#FFFAF2] px-3 py-1 text-xs font-semibold text-[#5B4632]">
                           {cat.eventCount} {cat.eventCount === 1 ? "Event" : "Events"}
                         </span>
                       </div>
-                      <h3 className="font-display text-xl font-bold capitalize text-[#F8FAFC] transition-colors group-hover:text-[#22D3EE]">
+                      <h3 className="font-display text-xl font-bold capitalize text-[#5B4632] transition-colors group-hover:text-[#C8792C]">
                         {cat.name}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#A1A1B5]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#756B60]">
                         {cat.description || `Explore ${cat.name} sessions, challenges, and hands-on tracks organized by CTUG.`}
                       </p>
                     </div>
-                    <span className="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+                    <span className="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5B4632] group-hover:text-[#C8792C]">
                       Explore Category <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
                   </Link>
@@ -411,8 +411,8 @@ export default function Home() {
               ))
             ) : (
               <div className="nexus-card sm:col-span-2 lg:col-span-3 p-10 text-center">
-                <Layers className="mx-auto mb-3 h-9 w-9 text-[#22D3EE]/60" />
-                <p className="text-sm text-[#A1A1B5]">
+                <Layers className="mx-auto mb-3 h-9 w-9 text-[#C8792C]" />
+                <p className="text-sm text-[#756B60]">
                   Event categories published by the CTUG team will appear here automatically.
                 </p>
               </div>
@@ -446,14 +446,14 @@ export default function Home() {
             ) : (
               <div className="nexus-card flex flex-col items-center justify-between gap-6 p-8 sm:flex-row sm:p-10">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#5C49C6]/45 bg-[#2C2A89]/50 text-[#22D3EE]">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
                     <Users className="h-6 w-6" />
                   </span>
                   <div>
-                    <h3 className="font-display text-xl font-bold text-[#F8FAFC]">
+                    <h3 className="font-display text-xl font-bold text-[#5B4632]">
                       Core Team, Faculty & Student Community
                     </h3>
-                    <p className="mt-1 text-sm text-[#A1A1B5]">
+                    <p className="mt-1 text-sm text-[#756B60]">
                       Meet the faculty advisors and student office bearers leading CTUG initiatives.
                     </p>
                   </div>
@@ -468,7 +468,7 @@ export default function Home() {
       </section>
 
       {/* Section 8: Achievements */}
-      <section className="relative border-t border-[#5C49C6]/25 py-20 lg:py-24">
+      <section className="relative border-t border-[#E8DCC8] py-20 lg:py-24">
         <AmbientGlow color="cyan" className="right-0 top-10 h-72 w-72 opacity-15" />
         <div className="container-page relative z-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -491,12 +491,12 @@ export default function Home() {
             ) : (
               <div className="nexus-card flex flex-col items-center justify-between gap-6 p-8 sm:flex-row sm:p-10">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#F43F75]/40 bg-[#F43F75]/15 text-[#F43F75]">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#C8792C]/40 bg-[#C8792C]/20 text-[#29231D]">
                     <Trophy className="h-6 w-6" />
                   </span>
                   <div>
-                    <h3 className="font-display text-xl font-bold text-[#F8FAFC]">Milestones & Competition Honors</h3>
-                    <p className="mt-1 text-sm text-[#A1A1B5]">
+                    <h3 className="font-display text-xl font-bold text-[#5B4632]">Milestones & Competition Honors</h3>
+                    <p className="mt-1 text-sm text-[#756B60]">
                       Student awards and competition recognitions will be showcased here as they are published.
                     </p>
                   </div>
@@ -511,7 +511,7 @@ export default function Home() {
       </section>
 
       {/* Section 9: Activities & Gallery */}
-      <section className="relative border-t border-[#5C49C6]/25 bg-[#1A1A64]/20 py-20 lg:py-24">
+      <section className="relative border-t border-[#E8DCC8] bg-[#F4D9A0]/20 py-20 lg:py-24">
         <div className="container-page relative z-10 space-y-20">
           <div>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -536,12 +536,12 @@ export default function Home() {
               ) : (
                 <div className="nexus-card flex flex-col items-center justify-between gap-6 p-8 sm:flex-row sm:p-10">
                   <div className="flex items-center gap-4">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE]">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
                       <Cpu className="h-6 w-6" />
                     </span>
                     <div>
-                      <h3 className="font-display text-xl font-bold text-[#F8FAFC]">Workshops & Technical Labs</h3>
-                      <p className="mt-1 text-sm text-[#A1A1B5]">
+                      <h3 className="font-display text-xl font-bold text-[#5B4632]">Workshops & Technical Labs</h3>
+                      <p className="mt-1 text-sm text-[#756B60]">
                         Explore our recurring workshops, coding labs, and skill development initiatives.
                       </p>
                     </div>
@@ -577,12 +577,12 @@ export default function Home() {
               ) : (
                 <div className="nexus-card flex flex-col items-center justify-between gap-6 p-8 sm:flex-row sm:p-10">
                   <div className="flex items-center gap-4">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#5C49C6]/45 bg-[#2C2A89]/45 text-[#22D3EE]">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
                       <ImageIcon className="h-6 w-6" />
                     </span>
                     <div>
-                      <h3 className="font-display text-xl font-bold text-[#F8FAFC]">Event Photo Archive</h3>
-                      <p className="mt-1 text-sm text-[#A1A1B5]">
+                      <h3 className="font-display text-xl font-bold text-[#5B4632]">Event Photo Archive</h3>
+                      <p className="mt-1 text-sm text-[#756B60]">
                         Photos from upcoming workshops and community events will appear in the interactive gallery.
                       </p>
                     </div>
@@ -598,7 +598,7 @@ export default function Home() {
       </section>
 
       {/* Section 10: Latest Updates */}
-      <section className="relative border-t border-[#5C49C6]/25 py-20 lg:py-24">
+      <section className="relative border-t border-[#E8DCC8] py-20 lg:py-24">
         <div className="container-page relative z-10">
           <SectionTitle
             eyebrow="Announcements & Feed"
@@ -618,7 +618,7 @@ export default function Home() {
                   className="nexus-card group flex flex-col overflow-hidden"
                 >
                   {item.image && (
-                    <div className="h-44 w-full overflow-hidden bg-[#1A1A64]">
+                    <div className="h-44 w-full overflow-hidden bg-[#FFFAF2]">
                       <img
                         src={resolveImageUrl(item.image)}
                         alt={item.title}
@@ -629,11 +629,11 @@ export default function Home() {
                   )}
                   <div className="flex flex-1 flex-col p-6">
                     <div className="mb-3 flex items-center justify-between gap-2 text-xs">
-                      <span className="rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/70 px-3 py-1 font-semibold text-[#22D3EE]">
+                      <span className="rounded-full border border-[#E8DCC8] bg-[#F4D9A0]/60 px-3 py-1 font-semibold text-[#5B4632]">
                         {item.badge}
                       </span>
                       {item.date && (
-                        <span className="text-[#A1A1B5]">
+                        <span className="text-[#756B60]">
                           {new Date(item.date).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
@@ -642,15 +642,15 @@ export default function Home() {
                         </span>
                       )}
                     </div>
-                    <h3 className="font-display text-xl font-bold text-[#F8FAFC] group-hover:text-[#22D3EE] transition-colors">
+                    <h3 className="font-display text-xl font-bold text-[#5B4632] group-hover:text-[#C8792C] transition-colors">
                       {item.title}
                     </h3>
-                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#A1A1B5]">
+                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#756B60]">
                       {item.description}
                     </p>
                     <Link
                       to={item.to}
-                      className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold uppercase tracking-wider text-[#22D3EE] hover:text-[#F43F75] transition-colors"
+                      className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold uppercase tracking-wider text-[#5B4632] hover:text-[#C8792C] transition-colors"
                     >
                       Read More <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -659,8 +659,8 @@ export default function Home() {
               ))
             ) : (
               <div className="nexus-card md:col-span-3 flex flex-col items-center gap-4 p-10 text-center">
-                <Megaphone className="h-8 w-8 text-[#22D3EE]" />
-                <p className="text-sm text-[#A1A1B5]">
+                <Megaphone className="h-8 w-8 text-[#C8792C]" />
+                <p className="text-sm text-[#756B60]">
                   New announcements and event updates will appear here as they are published.
                 </p>
               </div>
@@ -671,28 +671,26 @@ export default function Home() {
 
       {/* Final Call to Action */}
       <section className="container-page pb-24">
-        <div className="nexus-card relative overflow-hidden px-6 py-16 text-center sm:px-14 sm:py-20">
-          <CosmicGrid className="opacity-35" />
-          <HudCorner className="top-0 right-0 text-[#22D3EE]" />
-          <HudCorner className="bottom-0 left-0 rotate-180 text-[#5C49C6]" />
-          <AmbientGlow color="pink" className="-bottom-24 left-1/4 h-72 w-72 opacity-20" />
-          <AmbientGlow color="cyan" className="-top-24 right-1/4 h-72 w-72 opacity-20" />
+        <div className="relative overflow-hidden rounded-2xl border border-[#4A3827] bg-mocha-hero px-6 py-16 text-center text-[#FFFAF2] shadow-lg sm:px-14 sm:py-20">
+          <CosmicGrid className="opacity-20" />
+          <HudCorner className="top-0 right-0 text-[#F4D9A0]/60" />
+          <HudCorner className="bottom-0 left-0 rotate-180 text-[#C8792C]/60" />
 
           <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#22D3EE]/35 bg-[#1A1A64]/80 px-4 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#22D3EE]">
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#F4D9A0]">
               <Sparkles className="h-3.5 w-3.5" /> Join the Network
             </span>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#FFFFFF] sm:text-5xl">
               Ready to build something extraordinary?
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#A1A1B5] sm:text-lg">
+            <p className="mt-4 text-base leading-relaxed text-[#FFFAF2]/85 sm:text-lg">
               Connect with CTUG Association to participate in workshops, hackathons, and student-led engineering projects.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Button to="/events" variant="pink">
+              <Button to="/events" variant="primary">
                 Explore Events <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button to="/contact" variant="outline">
+              <Button to="/contact" variant="outline-light">
                 Get in Touch
               </Button>
             </div>
@@ -712,15 +710,15 @@ export default function Home() {
             <img
               src={resolveImageUrl(selectedGalleryItem.image_url)}
               alt={selectedGalleryItem.title || "Gallery item"}
-              className="mx-auto max-h-[70vh] w-auto rounded-2xl border border-[#5C49C6]/40 object-contain"
+              className="mx-auto max-h-[70vh] w-auto rounded-2xl border border-[#E8DCC8] object-contain"
             />
             <div className="mt-5">
               {selectedGalleryItem.category && (
-                <span className="mb-2 inline-block rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+                <span className="mb-2 inline-block rounded-full border border-[#E8DCC8] bg-[#F4D9A0]/60 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#5B4632]">
                   {selectedGalleryItem.category}
                 </span>
               )}
-              <h3 className="font-display text-xl font-bold text-[#F8FAFC] sm:text-2xl">
+              <h3 className="font-display text-xl font-bold text-[#5B4632] sm:text-2xl">
                 {selectedGalleryItem.title}
               </h3>
             </div>

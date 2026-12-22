@@ -1,26 +1,22 @@
-/* CTUG Public Design System — Nexus x Avengers Cosmic Purple-Blue Identity */
+/* CTUG Public Design System — Mocha Brown, Champagne Gold & Burnt Amber (Isolated from Admin) */
 .public-theme {
-  --ctug-bg-primary: #0B0930;       /* Black Rock */
-  --ctug-bg-secondary: #1A1A64;     /* Lucky Point */
-  --ctug-surface: #2C2A89;          /* Cosmic Cobalt */
-  --ctug-interactive: #453AA4;      /* Authentic Blue */
-  --ctug-accent: #5C49C6;           /* Nyla */
-  --ctug-cyan: #22D3EE;             /* Electric Cyan */
-  --ctug-pink: #F43F75;             /* Neon Pink */
-  --ctug-text: #F8FAFC;             /* White */
-  --ctug-muted: #A1A1B5;            /* Muted Grey */
-
-  --ctug-gradient-hero: linear-gradient(135deg, #0B0930 0%, #1A1A64 52%, #2C2A89 100%);
-  --ctug-gradient-card: linear-gradient(145deg, rgba(26, 26, 100, 0.72) 0%, rgba(11, 9, 48, 0.92) 100%);
-  --ctug-gradient-cta: linear-gradient(135deg, #F43F75 0%, #5C49C6 100%);
+  --ctug-primary: var(--color-primary, #5B4632);
+  --ctug-secondary: var(--color-secondary, #F4D9A0);
+  --ctug-accent: var(--color-accent, #C8792C);
+  --ctug-bg: var(--color-background, #FFFAF2);
+  --ctug-surface: var(--color-surface, #FFFFFF);
+  --ctug-text: var(--color-text, #29231D);
+  --ctug-muted: var(--color-muted, #756B60);
+  --ctug-border: var(--color-border, #E8DCC8);
 
   color: var(--ctug-text);
-  background-color: var(--ctug-bg-primary);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% -5%, rgba(92, 73, 198, 0.22), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(34, 211, 238, 0.1), transparent 55%),
-    radial-gradient(ellipse 60% 45% at 50% 95%, rgba(44, 42, 137, 0.28), transparent 65%);
+  background-color: var(--ctug-bg);
   font-family: "Inter", system-ui, sans-serif;
+}
+
+.public-theme ::selection {
+  background-color: var(--ctug-secondary);
+  color: var(--ctug-primary);
 }
 
 .public-theme main {
@@ -39,81 +35,176 @@
   font-style: normal;
 }
 
+.public-theme h1,
+.public-theme h2,
+.public-theme h3,
+.public-theme h4,
+.public-theme h5,
+.public-theme h6 {
+  color: var(--ctug-primary);
+}
+
 .public-theme .font-body {
   font-family: "Inter", system-ui, sans-serif;
 }
 
-/* Glassmorphic surface cards */
+/* Elevated academic surface cards */
 .public-theme .nexus-card {
-  background: var(--ctug-gradient-card);
-  border: 1px solid rgba(92, 73, 198, 0.34);
-  border-radius: 1.25rem;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 18px 46px -12px rgba(5, 4, 25, 0.72), inset 0 1px 0 rgba(248, 250, 252, 0.06);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  background: var(--ctug-surface);
+  border: 1px solid var(--ctug-border);
+  border-radius: 1rem;
+  box-shadow: 0 6px 24px -6px rgba(91, 70, 50, 0.08), 0 1px 3px rgba(41, 35, 29, 0.04);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .public-theme .nexus-card:hover {
-  border-color: rgba(34, 211, 238, 0.5);
-  box-shadow: 0 22px 54px -12px rgba(11, 9, 48, 0.85), 0 0 28px -6px rgba(34, 211, 238, 0.18);
+  border-color: rgba(200, 121, 44, 0.55);
+  box-shadow: 0 14px 32px -10px rgba(91, 70, 50, 0.14), 0 2px 6px rgba(41, 35, 29, 0.05);
 }
 
-/* Primary & Secondary CTAs */
+/* Hero & dark Mocha Brown sections override heading color cleanly */
+.public-theme .bg-mocha-hero {
+  background-color: var(--ctug-primary);
+  color: #FFFAF2;
+}
+
+.public-theme .bg-mocha-hero h1,
+.public-theme .bg-mocha-hero h2,
+.public-theme .bg-mocha-hero h3 {
+  color: #FFFFFF;
+}
+
+/* Accessible WCAG AA Buttons */
+.public-theme .btn {
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.public-theme .btn:focus-visible {
+  outline: 2px solid var(--ctug-accent);
+  outline-offset: 2px;
+  --tw-ring-offset-color: var(--ctug-bg);
+}
+
+/* Burnt Amber CTA with dark text (#29231D) for WCAG AA >= 4.5:1 contrast */
+.public-theme .btn-primary,
 .public-theme .btn-pink {
-  background: var(--ctug-gradient-cta);
-  color: var(--ctug-text);
-  border: 1px solid rgba(244, 63, 117, 0.5);
-  box-shadow: 0 10px 28px -6px rgba(244, 63, 117, 0.42);
+  background: var(--ctug-accent);
+  color: #29231D;
+  border: 1px solid #B56A22;
+  box-shadow: 0 6px 18px -4px rgba(200, 121, 44, 0.35);
 }
 
+.public-theme .btn-primary:hover:not(:disabled),
 .public-theme .btn-pink:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 34px -6px rgba(244, 63, 117, 0.58), 0 0 22px rgba(34, 211, 238, 0.25);
+  transform: translateY(-1px);
+  background: #D48436;
+  border-color: #9D5B1C;
+  color: #1F1812;
+  box-shadow: 0 10px 22px -4px rgba(200, 121, 44, 0.45);
 }
 
+/* Mocha Brown button with crisp white text */
 .public-theme .btn-purple {
-  background: linear-gradient(135deg, #5C49C6 0%, #453AA4 100%);
-  color: var(--ctug-text);
-  border: 1px solid rgba(92, 73, 198, 0.65);
-  box-shadow: 0 10px 26px -6px rgba(92, 73, 198, 0.45);
+  background: var(--ctug-primary);
+  color: #FFFFFF;
+  border: 1px solid #4A3827;
+  box-shadow: 0 6px 18px -4px rgba(91, 70, 50, 0.28);
 }
 
 .public-theme .btn-purple:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: rgba(34, 211, 238, 0.75);
-  box-shadow: 0 14px 32px -6px rgba(34, 211, 238, 0.3);
+  transform: translateY(-1px);
+  background: #4A3827;
+  border-color: var(--ctug-accent);
+  box-shadow: 0 10px 22px -4px rgba(91, 70, 50, 0.36);
+}
+
+/* Champagne Gold button with Mocha Brown text */
+.public-theme .btn-gold {
+  background: var(--ctug-secondary);
+  color: var(--ctug-primary);
+  border: 1px solid #DFC080;
+  box-shadow: 0 4px 14px -4px rgba(91, 70, 50, 0.16);
+}
+
+.public-theme .btn-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #EED091;
+  border-color: var(--ctug-accent);
+}
+
+/* Light-surface Outline button */
+.public-theme .btn-outline {
+  background: var(--ctug-surface);
+  color: var(--ctug-primary);
+  border: 1px solid var(--ctug-border);
+  backdrop-filter: none;
+  box-shadow: 0 2px 8px -2px rgba(91, 70, 50, 0.06);
+}
+
+.public-theme .btn-outline:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #FFF6E5;
+  color: var(--ctug-primary);
+  border-color: var(--ctug-accent);
+  box-shadow: 0 6px 16px -4px rgba(91, 70, 50, 0.12);
+}
+
+/* Outline button on dark Mocha Brown backgrounds (Hero / Footer) */
+.public-theme .btn-outline-light {
+  background: rgba(255, 250, 242, 0.08);
+  color: #FFFAF2;
+  border: 1px solid rgba(244, 217, 160, 0.55);
+}
+
+.public-theme .btn-outline-light:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(244, 217, 160, 0.18);
+  color: #FFFFFF;
+  border-color: var(--ctug-secondary);
 }
 
 /* Form controls */
 .public-theme .input {
   color: var(--ctug-text);
-  background: rgba(11, 9, 48, 0.75);
-  border: 1px solid rgba(92, 73, 198, 0.42);
-  border-radius: 0.85rem;
+  background: var(--ctug-surface);
+  border: 1px solid var(--ctug-border);
+  border-radius: 0.75rem;
 }
 
 .public-theme .input::placeholder {
-  color: rgba(161, 161, 181, 0.65);
+  color: var(--ctug-muted);
 }
 
 .public-theme .input:focus {
-  border-color: var(--ctug-cyan);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+  border-color: var(--ctug-accent);
+  box-shadow: 0 0 0 3px rgba(200, 121, 44, 0.18);
   outline: none;
 }
 
+.public-theme .label {
+  color: var(--ctug-primary);
+}
+
 .public-theme select {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 .public-theme select option {
   color: var(--ctug-text);
-  background: var(--ctug-bg-primary);
+  background: var(--ctug-surface);
 }
 
 .public-theme :focus-visible {
-  outline: 2px solid var(--ctug-cyan);
+  outline: 2px solid var(--ctug-accent);
   outline-offset: 2px;
+}
+
+.public-theme dialog::backdrop,
+dialog.public-theme::backdrop {
+  background: rgba(41, 35, 29, 0.6);
+  backdrop-filter: blur(4px);
 }
 
 /* Scrollbar */
@@ -123,11 +214,11 @@
 }
 
 .public-theme ::-webkit-scrollbar-track {
-  background: var(--ctug-bg-primary);
+  background: var(--ctug-bg);
 }
 
 .public-theme ::-webkit-scrollbar-thumb {
-  background: var(--ctug-interactive);
+  background: var(--ctug-border);
   border-radius: 999px;
 }
 
@@ -137,7 +228,7 @@
 
 .public-theme input[type="date"]::-webkit-calendar-picker-indicator,
 .public-theme input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: invert(1) brightness(1.3);
+  filter: none;
 }
 
 @media (max-width: 640px) {

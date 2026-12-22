@@ -156,9 +156,9 @@ export default function EventDetails() {
             ? undefined
             : { opacity: 1 - welcomeProgress, transform: `translateY(${-50 * welcomeProgress}px)` }
         }
-        className="relative flex min-h-[75svh] items-center overflow-hidden bg-nexus-gradient will-change-transform"
+        className="relative flex min-h-[75svh] items-center overflow-hidden bg-mocha-hero text-[#FFFAF2] will-change-transform"
       >
-        <CosmicGrid />
+        <CosmicGrid className="opacity-20" />
         <AmbientGlow color="purple" className="top-1/4 left-1/4 h-96 w-96" />
 
         {event.image && (
@@ -169,7 +169,7 @@ export default function EventDetails() {
             className="absolute inset-0 h-full w-full object-cover opacity-25"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0930] via-[#0B0930]/65 to-[#0B0930]/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#5B4632] via-[#5B4632]/75 to-[#5B4632]/40" />
 
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
@@ -179,26 +179,26 @@ export default function EventDetails() {
         >
           <Link
             to="/events"
-            className="mb-6 inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1A1B5] hover:text-[#22D3EE] transition-colors"
+            className="mb-6 inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F4D9A0] hover:text-[#FFFFFF] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Events
           </Link>
 
-          <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#5C49C6]/50 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Sparkles className="h-3.5 w-3.5" /> Flagship Event Series
           </span>
 
-          <h1 className="font-display max-w-4xl text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl lg:text-7xl">
+          <h1 className="font-display max-w-4xl text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl lg:text-7xl">
             {event.title}
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#A1A1B5] sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[#FFFAF2]/85 sm:text-lg">
             Discover the competitions, workshops, and collaborative sessions inside {event.title}.
           </p>
 
           <button
             type="button"
             onClick={() => scrollToSection("overview")}
-            className="btn btn-pink mt-10 w-fit"
+            className="btn btn-primary mt-10 w-fit"
           >
             Explore {event.title} <ArrowDown className="h-4 w-4" />
           </button>
@@ -211,13 +211,13 @@ export default function EventDetails() {
         <div className="mx-auto max-w-6xl space-y-16">
           <section id="event-overview" className="scroll-mt-[140px]">
             <div className="nexus-card p-8 sm:p-10">
-              <span className="inline-flex rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-3.5 py-1 text-xs font-semibold text-[#22D3EE]">
+              <span className="inline-flex rounded-full border border-[#E8DCC8] bg-[#F4D9A0]/60 px-3.5 py-1 text-xs font-semibold text-[#5B4632]">
                 {totalEvents} {totalEvents === 1 ? "Event" : "Events"}
               </span>
-              <h2 className="font-display mt-4 text-3xl font-bold text-[#F8FAFC] sm:text-5xl">
+              <h2 className="font-display mt-4 text-3xl font-bold text-[#5B4632] sm:text-5xl">
                 {event.title}
               </h2>
-              <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#A1A1B5]">
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#756B60]">
                 Select any activity below to inspect the full brief, schedule, rules, and registration options.
               </p>
             </div>
@@ -227,7 +227,7 @@ export default function EventDetails() {
             <section id="event-events" className="scroll-mt-[140px] space-y-14">
               {Object.entries(childGroups).map(([catName, children]) => (
                 <div key={catName}>
-                  <h3 className="font-display mb-6 border-b border-[#5C49C6]/30 pb-3 text-2xl font-bold capitalize text-[#F8FAFC] sm:text-3xl">
+                  <h3 className="font-display mb-6 border-b border-[#E8DCC8] pb-3 text-2xl font-bold capitalize text-[#5B4632] sm:text-3xl">
                     {catName}
                   </h3>
                   <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">

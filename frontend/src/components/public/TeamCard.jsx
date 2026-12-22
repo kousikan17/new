@@ -9,84 +9,81 @@ export default function TeamCard({ member, index = 0 }) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.05 }}
-      className="nexus-card group relative aspect-[3/4] w-full overflow-hidden isolate"
+      transition={{ duration: 0.35, delay: Math.min(index, 6) * 0.04 }}
+      className="nexus-card group flex flex-col overflow-hidden"
     >
       {/* Profile Image */}
-      <div className="absolute inset-0 bg-[#1A1A64]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#E8DCC8] bg-[#F4D9A0]/35">
         {image ? (
           <img
             src={resolveImageUrl(image)}
             alt={name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2C2A89]/60 to-[#0B0930]">
-            <User className="h-16 w-16 text-[#22D3EE]/40" />
+          <div className="flex h-full w-full items-center justify-center bg-[#F4D9A0]/40">
+            <User className="h-16 w-16 text-[#5B4632]/50" />
           </div>
         )}
       </div>
 
-      {/* Cosmic gradient overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0930] via-[#0B0930]/55 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-85" />
-
       {/* Content */}
-      <div className="relative z-10 flex h-full flex-col justify-end p-6 text-left">
-        <div className="rounded-2xl border border-[#5C49C6]/35 bg-[#0B0930]/75 p-4 backdrop-blur-md transition-colors group-hover:border-[#22D3EE]/50">
-          <h3 className="font-display text-lg font-bold text-[#F8FAFC] sm:text-xl truncate">
+      <div className="flex flex-1 flex-col justify-between p-5 text-left">
+        <div>
+          <h3 className="font-display text-lg font-bold text-[#5B4632] sm:text-xl truncate">
             {name}
           </h3>
           {position && (
-            <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-[#22D3EE] truncate">
+            <p className="mt-1 inline-block rounded-full border border-[#DFC080] bg-[#F4D9A0]/70 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5B4632] truncate max-w-full">
               {position}
             </p>
           )}
           {member.department && (
-            <p className="mt-1 text-xs text-[#A1A1B5] truncate">{member.department}</p>
-          )}
-
-          {(member.linkedin || member.instagram || member.github) && (
-            <div className="mt-3 flex gap-2 border-t border-[#5C49C6]/25 pt-3">
-              {member.linkedin && (
-                <a
-                  href={member.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${name} on LinkedIn`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C49C6]/40 bg-[#1A1A64]/75 text-[#F8FAFC] transition-colors hover:border-[#22D3EE] hover:text-[#22D3EE]"
-                >
-                  <Linkedin className="h-3.5 w-3.5" />
-                </a>
-              )}
-              {member.instagram && (
-                <a
-                  href={member.instagram}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${name} on Instagram`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C49C6]/40 bg-[#1A1A64]/75 text-[#F8FAFC] transition-colors hover:border-[#F43F75] hover:text-[#F43F75]"
-                >
-                  <Instagram className="h-3.5 w-3.5" />
-                </a>
-              )}
-              {member.github && (
-                <a
-                  href={member.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${name} on GitHub`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#5C49C6]/40 bg-[#1A1A64]/75 text-[#F8FAFC] transition-colors hover:border-[#22D3EE] hover:text-[#22D3EE]"
-                >
-                  <Github className="h-3.5 w-3.5" />
-                </a>
-              )}
-            </div>
+            <p className="mt-2 text-xs text-[#756B60] truncate">{member.department}</p>
           )}
         </div>
+
+        {(member.linkedin || member.instagram || member.github) && (
+          <div className="mt-4 flex gap-2 border-t border-[#E8DCC8] pt-3">
+            {member.linkedin && (
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${name} on LinkedIn`}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DCC8] bg-[#FFFAF2] text-[#5B4632] transition-colors hover:border-[#C8792C] hover:bg-[#F4D9A0] hover:text-[#29231D]"
+              >
+                <Linkedin className="h-3.5 w-3.5" />
+              </a>
+            )}
+            {member.instagram && (
+              <a
+                href={member.instagram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${name} on Instagram`}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DCC8] bg-[#FFFAF2] text-[#5B4632] transition-colors hover:border-[#C8792C] hover:bg-[#F4D9A0] hover:text-[#29231D]"
+              >
+                <Instagram className="h-3.5 w-3.5" />
+              </a>
+            )}
+            {member.github && (
+              <a
+                href={member.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${name} on GitHub`}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DCC8] bg-[#FFFAF2] text-[#5B4632] transition-colors hover:border-[#C8792C] hover:bg-[#F4D9A0] hover:text-[#29231D]"
+              >
+                <Github className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </motion.article>
   );

@@ -43,27 +43,27 @@ export default function Achievements() {
     <>
       <SEO title="Achievements" description="A showcase of CTUG Association's awards, competition wins, and milestones." />
 
-      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-16 text-center sm:pt-24 sm:pb-20">
-        <CosmicGrid />
+      <section className="relative overflow-hidden border-b border-[#4A3827] bg-mocha-hero pt-16 pb-16 text-center text-[#FFFAF2] sm:pt-24 sm:pb-20">
+        <CosmicGrid className="opacity-20" />
         <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
         <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
         <div className="container-page relative z-10 flex flex-col items-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Sparkles className="h-3.5 w-3.5" /> Milestones & Honors
           </span>
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
+            className="font-display text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl"
           >
-            Student <span className="text-[#22D3EE]">Achievements</span>
+            Student <span className="text-[#F4D9A0]">Achievements</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
-            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
+            className="mt-4 max-w-2xl text-base text-[#FFFAF2]/85 sm:text-lg"
           >
             Competition victories, research recognitions, and engineering milestones achieved by CTUG members.
           </motion.p>
@@ -85,7 +85,7 @@ export default function Achievements() {
           <div className="mx-auto max-w-5xl space-y-16">
             {featured && (
               <div>
-                <h2 className="font-display mb-6 text-2xl font-bold text-[#22D3EE] sm:text-3xl">
+                <h2 className="font-display mb-6 text-2xl font-bold text-[#5B4632] sm:text-3xl">
                   Featured Recognition
                 </h2>
                 <AchievementCard achievement={featured} featured />
@@ -93,10 +93,10 @@ export default function Achievements() {
             )}
 
             {years.map((year) => (
-              <div key={year} className="border-t border-[#5C49C6]/25 pt-12">
+              <div key={year} className="border-t border-[#E8DCC8] pt-12">
                 <div className="mb-8 flex items-center gap-4">
-                  <span className="font-display text-4xl font-bold text-[#F8FAFC] sm:text-5xl">{year}</span>
-                  <div className="h-px flex-1 bg-gradient-to-r from-[#5C49C6]/50 to-transparent" />
+                  <span className="font-display text-4xl font-bold text-[#5B4632] sm:text-5xl">{year}</span>
+                  <div className="h-px flex-1 bg-gradient-to-r from-[#C8792C]/50 to-transparent" />
                 </div>
                 <div className="space-y-6">
                   {byYear[year].map((a, i) => (

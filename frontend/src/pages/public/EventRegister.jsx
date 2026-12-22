@@ -192,20 +192,20 @@ export default function EventRegister() {
           animate={{ opacity: 1, scale: 1 }}
           className="nexus-card relative w-full max-w-md overflow-hidden p-10 text-center"
         >
-          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#22D3EE]/45 bg-[#22D3EE]/15 text-[#22D3EE] shadow-[0_0_24px_rgba(34,211,238,0.3)]">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#C8792C]/40 bg-[#F4D9A0]/70 text-[#5B4632] shadow-sm">
             <CheckCircle2 className="h-9 w-9" />
           </span>
-          <h1 className="font-display mb-2 text-2xl font-bold text-[#F8FAFC]">
+          <h1 className="font-display mb-2 text-2xl font-bold text-[#5B4632]">
             Registration Confirmed
           </h1>
-          <p className="mb-6 text-sm text-[#A1A1B5]">
+          <p className="mb-6 text-sm text-[#756B60]">
             You are registered for {event.title}. Your confirmation reference is saved below.
           </p>
-          <div className="mb-6 rounded-2xl border border-[#5C49C6]/40 bg-[#1A1A64]/65 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+          <div className="mb-6 rounded-2xl border border-[#E8DCC8] bg-[#FFFAF2] px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#C8792C]">
               {regMode === "team" ? "Team ID" : "Registration ID"}
             </p>
-            <p className="mt-1 font-mono text-lg font-semibold text-[#F8FAFC]">{success}</p>
+            <p className="mt-1 font-mono text-lg font-semibold text-[#5B4632]">{success}</p>
           </div>
           <Link to={`/event/${slug}`} className="btn btn-outline w-full justify-center">
             Back to Event
@@ -225,7 +225,7 @@ export default function EventRegister() {
           <div key={field.key}>
             <label className="label">
               {field.label}
-              {field.required && <span className="text-[#F43F75]"> *</span>}
+              {field.required && <span className="text-[#C8792C]"> *</span>}
             </label>
             {field.custom && field.type === "select" ? (
               <select
@@ -299,56 +299,56 @@ export default function EventRegister() {
       <section className="container-page py-14 lg:py-20">
         <Link
           to={`/event/${slug}`}
-          className="mb-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1A1B5] hover:text-[#22D3EE] transition-colors"
+          className="mb-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5B4632] hover:text-[#C8792C] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Event
         </Link>
 
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <div className="nexus-card border-t-2 border-t-[#22D3EE] p-7">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#22D3EE]">
+            <div className="nexus-card border-t-4 border-t-[#5B4632] p-7">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#C8792C]">
                 Registration Summary
               </h3>
-              <h2 className="font-display mb-5 text-2xl font-bold text-[#F8FAFC]">{event.title}</h2>
-              <ul className="space-y-3.5 text-sm text-[#A1A1B5]">
+              <h2 className="font-display mb-5 text-2xl font-bold text-[#5B4632]">{event.title}</h2>
+              <ul className="space-y-3.5 text-sm text-[#756B60]">
                 <li className="flex items-center gap-3">
-                  <Calendar className="h-4 w-4 text-[#22D3EE]" />
+                  <Calendar className="h-4 w-4 text-[#C8792C]" />
                   {formatEventDate(event.date, event.end_date, { day: "numeric", month: "long", year: "numeric" })}
                 </li>
                 <li className="flex items-center gap-3">
-                  <Clock className="h-4 w-4 text-[#22D3EE]" /> {displayTime}
+                  <Clock className="h-4 w-4 text-[#C8792C]" /> {displayTime}
                 </li>
                 <li className="flex items-center gap-3">
-                  <MapPin className="h-4 w-4 text-[#22D3EE]" /> {event.venue || "TBD"}
+                  <MapPin className="h-4 w-4 text-[#C8792C]" /> {event.venue || "TBD"}
                 </li>
               </ul>
 
               {event.registration_instructions && (
-                <div className="mt-6 rounded-2xl border border-[#5C49C6]/40 bg-[#1A1A64]/60 p-4 text-sm text-[#F8FAFC]">
-                  <strong className="mb-1 block text-xs uppercase tracking-wider text-[#22D3EE]">
+                <div className="mt-6 rounded-2xl border border-[#E8DCC8] bg-[#FFFAF2] p-4 text-sm text-[#29231D]">
+                  <strong className="mb-1 block text-xs uppercase tracking-wider text-[#5B4632]">
                     Instructions
                   </strong>
-                  <p className="text-[#A1A1B5]">{event.registration_instructions}</p>
+                  <p className="text-[#756B60]">{event.registration_instructions}</p>
                 </div>
               )}
             </div>
           </div>
 
           <div className="lg:col-span-3">
-            <form onSubmit={handleSubmit} className="nexus-card border-t-2 border-t-[#F43F75] p-6 sm:p-8">
+            <form onSubmit={handleSubmit} className="nexus-card border-t-4 border-t-[#C8792C] p-6 sm:p-8">
               <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <h1 className="font-display text-2xl font-bold text-[#F8FAFC]">Event Registration</h1>
+                <h1 className="font-display text-2xl font-bold text-[#5B4632]">Event Registration</h1>
 
                 {event.registration_type === "both" && (
-                  <div className="flex rounded-xl border border-[#5C49C6]/35 bg-[#0B0930]/75 p-1">
+                  <div className="flex rounded-xl border border-[#E8DCC8] bg-[#FFFAF2] p-1">
                     <button
                       type="button"
                       onClick={() => setRegMode("individual")}
                       className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
                         regMode === "individual"
-                          ? "bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_12px_rgba(34,211,238,0.2)]"
-                          : "text-[#A1A1B5] hover:text-[#F8FAFC]"
+                          ? "bg-[#5B4632] text-[#FFFFFF] shadow-sm"
+                          : "text-[#756B60] hover:text-[#5B4632]"
                       }`}
                     >
                       <User className="mr-1.5 -mt-0.5 inline h-3.5 w-3.5" /> Individual
@@ -358,8 +358,8 @@ export default function EventRegister() {
                       onClick={() => setRegMode("team")}
                       className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
                         regMode === "team"
-                          ? "bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_12px_rgba(34,211,238,0.2)]"
-                          : "text-[#A1A1B5] hover:text-[#F8FAFC]"
+                          ? "bg-[#5B4632] text-[#FFFFFF] shadow-sm"
+                          : "text-[#756B60] hover:text-[#5B4632]"
                       }`}
                     >
                       <Users className="mr-1.5 -mt-0.5 inline h-3.5 w-3.5" /> Team
@@ -369,7 +369,7 @@ export default function EventRegister() {
               </div>
 
               {submitError && (
-                <div className="mb-6 rounded-xl border border-[#F43F75]/45 bg-[#F43F75]/15 px-4 py-3 text-sm text-[#F8FAFC]">
+                <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {submitError}
                 </div>
               )}
@@ -390,11 +390,11 @@ export default function EventRegister() {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#5C49C6]/25 pb-4">
-                      <h3 className="flex items-center gap-2 font-semibold text-[#F8FAFC]">
-                        <Users className="h-5 w-5 text-[#22D3EE]" />
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8] pb-4">
+                      <h3 className="flex items-center gap-2 font-semibold text-[#5B4632]">
+                        <Users className="h-5 w-5 text-[#C8792C]" />
                         Team Members ({members.length}/{maxTeamSize})
-                        <span className="text-xs font-normal text-[#A1A1B5]">
+                        <span className="text-xs font-normal text-[#756B60]">
                           (Min {minTeamSize}, Max {maxTeamSize})
                         </span>
                       </h3>
@@ -408,23 +408,23 @@ export default function EventRegister() {
                     {members.map((member, index) => (
                       <div
                         key={index}
-                        className="rounded-2xl border border-[#5C49C6]/35 bg-[#0B0930]/65 p-5"
+                        className="rounded-2xl border border-[#E8DCC8] bg-[#FFFAF2] p-5"
                       >
-                        <div className="mb-5 flex items-center justify-between border-b border-[#5C49C6]/20 pb-3">
+                        <div className="mb-5 flex items-center justify-between border-b border-[#E8DCC8] pb-3">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#22D3EE]/40 bg-[#1A1A64] text-xs font-bold text-[#22D3EE]">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#E8DCC8] bg-[#F4D9A0] text-xs font-bold text-[#5B4632]">
                               {index + 1}
                             </span>
-                            <span className="font-medium text-[#F8FAFC]">Member {index + 1}</span>
+                            <span className="font-medium text-[#5B4632]">Member {index + 1}</span>
                             {member.is_team_leader ? (
-                              <span className="rounded-full border border-[#F43F75]/50 bg-[#F43F75]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F8FAFC]">
+                              <span className="rounded-full border border-[#C8792C] bg-[#C8792C] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#29231D]">
                                 Leader
                               </span>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => setLeader(index)}
-                                className="text-xs text-[#22D3EE] underline underline-offset-2 hover:text-[#F8FAFC]"
+                                className="text-xs text-[#5B4632] underline underline-offset-2 hover:text-[#C8792C]"
                               >
                                 Set as Leader
                               </button>
@@ -434,7 +434,7 @@ export default function EventRegister() {
                             <button
                               type="button"
                               onClick={() => removeMember(index)}
-                              className="rounded-lg p-1.5 text-[#F43F75] hover:bg-[#F43F75]/15"
+                              className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
                               aria-label={`Remove member ${index + 1}`}
                             >
                               <Trash2 className="h-4 w-4" />
@@ -450,7 +450,7 @@ export default function EventRegister() {
               )}
 
               <div className="mt-8">
-                <button type="submit" disabled={submitting} className="btn btn-pink w-full py-3.5">
+                <button type="submit" disabled={submitting} className="btn btn-primary w-full py-3.5">
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" /> Submitting Registration...

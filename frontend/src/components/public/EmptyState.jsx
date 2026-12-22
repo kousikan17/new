@@ -1,7 +1,12 @@
 import { Inbox } from "lucide-react";
 
+const ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || "/admin";
+
 export default function EmptyState({ title = "Nothing here yet", message = "Check back soon.", icon: Icon = Inbox }) {
-  const isAdmin = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+  const isAdmin =
+    typeof window !== "undefined" &&
+    (window.location.pathname.startsWith(ADMIN_PATH) ||
+      window.location.pathname.startsWith("/admin"));
 
   if (isAdmin) {
     return (
@@ -19,12 +24,12 @@ export default function EmptyState({ title = "Nothing here yet", message = "Chec
 
   return (
     <div className="nexus-card mt-6 flex flex-col items-center justify-center gap-5 px-6 py-24 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#5C49C6]/40 bg-[#453AA4]/20 text-[#22D3EE] shadow-[0_0_24px_rgba(34,211,238,0.18)]">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
         <Icon className="h-7 w-7" />
       </div>
       <div>
-        <h3 className="font-display mb-2 text-2xl font-bold text-[#F8FAFC]">{title}</h3>
-        <p className="mx-auto max-w-md text-sm sm:text-base text-[#A1A1B5]">{message}</p>
+        <h3 className="font-display mb-2 text-2xl font-bold text-[#5B4632]">{title}</h3>
+        <p className="mx-auto max-w-md text-sm sm:text-base text-[#756B60]">{message}</p>
       </div>
     </div>
   );

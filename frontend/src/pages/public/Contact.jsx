@@ -52,19 +52,19 @@ export default function Contact() {
         description="Get in touch with CTUG Association — reach out with questions, collaboration ideas, or feedback."
       />
 
-      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-16 text-center sm:pt-24 sm:pb-20">
-        <CosmicGrid />
+      <section className="relative overflow-hidden border-b border-[#4A3827] bg-mocha-hero pt-16 pb-16 text-center text-[#FFFAF2] sm:pt-24 sm:pb-20">
+        <CosmicGrid className="opacity-20" />
         <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
         <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
         <div className="container-page relative z-10 flex flex-col items-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Sparkles className="h-3.5 w-3.5" /> Connect With CTUG
           </span>
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
+            className="font-display text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl"
           >
             {pageContent?.heading || "Contact Us"}
           </motion.h1>
@@ -72,7 +72,7 @@ export default function Contact() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
-            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
+            className="mt-4 max-w-2xl text-base text-[#FFFAF2]/85 sm:text-lg"
           >
             {pageContent?.description || "Questions, collaboration ideas, event partnerships, or feedback — we'd love to hear from you."}
           </motion.p>
@@ -88,11 +88,11 @@ export default function Contact() {
             className="lg:col-span-2"
           >
             <div className="nexus-card relative h-full overflow-hidden p-8 sm:p-10">
-              <HudCorner className="bottom-0 right-0 rotate-90 text-[#5C49C6]" />
-              <h2 className="font-display mb-6 text-2xl font-bold text-[#F8FAFC]">Get in Touch</h2>
-              <ul className="space-y-6 text-sm sm:text-base text-[#A1A1B5]">
+              <HudCorner className="bottom-0 right-0 rotate-90 text-[#C8792C]" />
+              <h2 className="font-display mb-6 text-2xl font-bold text-[#5B4632]">Get in Touch</h2>
+              <ul className="space-y-6 text-sm sm:text-base text-[#756B60]">
                 <li className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/70 text-[#22D3EE]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
                     <MapPin className="h-4 w-4" />
                   </span>
                   <span className="leading-relaxed">
@@ -100,25 +100,25 @@ export default function Contact() {
                   </span>
                 </li>
                 <li className="flex items-center gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/70 text-[#22D3EE]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
                     <Mail className="h-4 w-4" />
                   </span>
-                  <a href="mailto:association@ctugassociation.org" className="hover:text-[#22D3EE] transition-colors">
+                  <a href="mailto:association@ctugassociation.org" className="hover:text-[#C8792C] transition-colors">
                     association@ctugassociation.org
                   </a>
                 </li>
                 <li className="flex items-center gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/70 text-[#22D3EE]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
                     <Phone className="h-4 w-4" />
                   </span>
-                  <a href="tel:+910000000000" className="hover:text-[#22D3EE] transition-colors">
+                  <a href="tel:+910000000000" className="hover:text-[#C8792C] transition-colors">
                     +91 00000 00000
                   </a>
                 </li>
               </ul>
 
-              <div className="mt-10 border-t border-[#5C49C6]/25 pt-8">
-                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#A1A1B5]">
+              <div className="mt-10 border-t border-[#E8DCC8] pt-8">
+                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#756B60]">
                   Follow CTUG
                 </p>
                 <div className="flex gap-3">
@@ -136,7 +136,7 @@ export default function Contact() {
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
                       aria-label={label}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/65 text-[#F8FAFC] transition-all hover:border-[#22D3EE] hover:bg-[#2C2A89] hover:text-[#22D3EE]"
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#FFFAF2] text-[#5B4632] transition-all hover:border-[#C8792C] hover:bg-[#F4D9A0] hover:text-[#29231D]"
                     >
                       <Icon className="h-4 w-4" />
                     </a>
@@ -153,12 +153,12 @@ export default function Contact() {
             onSubmit={handleSubmit}
             className="nexus-card lg:col-span-3 space-y-6 p-8 sm:p-10"
           >
-            <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">Send a Message</h2>
+            <h2 className="font-display text-2xl font-bold text-[#5B4632]">Send a Message</h2>
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="name">
-                  Name <span className="text-[#F43F75]">*</span>
+                  Name <span className="text-[#C8792C]">*</span>
                 </label>
                 <input
                   id="name"
@@ -172,7 +172,7 @@ export default function Contact() {
               </div>
               <div>
                 <label className="label" htmlFor="email">
-                  Email <span className="text-[#F43F75]">*</span>
+                  Email <span className="text-[#C8792C]">*</span>
                 </label>
                 <input
                   id="email"
@@ -203,7 +203,7 @@ export default function Contact() {
               </div>
               <div>
                 <label className="label" htmlFor="subject">
-                  Subject <span className="text-[#F43F75]">*</span>
+                  Subject <span className="text-[#C8792C]">*</span>
                 </label>
                 <input
                   id="subject"
@@ -219,7 +219,7 @@ export default function Contact() {
 
             <div>
               <label className="label" htmlFor="message">
-                Message <span className="text-[#F43F75]">*</span>
+                Message <span className="text-[#C8792C]">*</span>
               </label>
               <textarea
                 id="message"
@@ -233,7 +233,7 @@ export default function Contact() {
               />
             </div>
 
-            <button type="submit" disabled={submitting} className="btn btn-pink w-full sm:w-auto">
+            <button type="submit" disabled={submitting} className="btn btn-primary w-full sm:w-auto">
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" /> Sending...

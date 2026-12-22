@@ -40,13 +40,13 @@ export default function Team() {
   const renderGroup = (title, accentWord, subtitle, list) =>
     list.length > 0 && (
       <div>
-        <div className="mb-10 flex flex-col justify-between gap-3 border-b border-[#5C49C6]/25 pb-5 sm:flex-row sm:items-end">
+        <div className="mb-10 flex flex-col justify-between gap-3 border-b border-[#E8DCC8] pb-5 sm:flex-row sm:items-end">
           <div>
-            <h2 className="font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-              {title} <span className="text-[#22D3EE]">{accentWord}</span>
+            <h2 className="font-display text-3xl font-bold text-[#5B4632] sm:text-4xl">
+              {title} <span className="text-[#C8792C]">{accentWord}</span>
             </h2>
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A1A1B5]">{subtitle}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#756B60]">{subtitle}</p>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {list.map((m, i) => (
@@ -60,27 +60,27 @@ export default function Team() {
     <>
       <SEO title="Team" description="Meet the office bearers and faculty coordinators behind CTUG Association." />
 
-      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-16 text-center sm:pt-24 sm:pb-20">
-        <CosmicGrid />
+      <section className="relative overflow-hidden border-b border-[#4A3827] bg-mocha-hero pt-16 pb-16 text-center text-[#FFFAF2] sm:pt-24 sm:pb-20">
+        <CosmicGrid className="opacity-20" />
         <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
         <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
         <div className="container-page relative z-10 flex flex-col items-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Sparkles className="h-3.5 w-3.5" /> People Behind CTUG
           </span>
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
+            className="font-display text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl"
           >
-            Our <span className="text-[#22D3EE]">Team</span>
+            Our <span className="text-[#F4D9A0]">Team</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
-            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
+            className="mt-4 max-w-2xl text-base text-[#FFFAF2]/85 sm:text-lg"
           >
             Faculty advisors, student leadership, and core builders driving CTUG Association forward.
           </motion.p>

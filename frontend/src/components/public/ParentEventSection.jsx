@@ -28,7 +28,7 @@ export default function ParentEventSection({ pe }) {
           className="group flex min-h-[160px] w-full items-center gap-5 p-5 text-left sm:min-h-[180px] sm:gap-8 sm:p-8"
         >
           {pe.image && (
-            <div className="hidden h-28 w-36 shrink-0 overflow-hidden rounded-xl border border-[#5C49C6]/35 sm:block">
+            <div className="hidden h-28 w-36 shrink-0 overflow-hidden rounded-xl border border-[#E8DCC8] sm:block">
               <img
                 src={resolveImageUrl(pe.image)}
                 alt={pe.title}
@@ -38,22 +38,22 @@ export default function ParentEventSection({ pe }) {
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C8792C]">
               Flagship Series
             </p>
-            <h2 className="font-display text-2xl font-bold text-[#F8FAFC] transition-colors group-hover:text-[#22D3EE] sm:text-3xl">
+            <h2 className="font-display text-2xl font-bold text-[#5B4632] transition-colors group-hover:text-[#C8792C] sm:text-3xl">
               {pe.title}
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#A1A1B5] sm:text-base">
+            <p className="mt-2 max-w-xl text-sm text-[#756B60] sm:text-base">
               Explore all events and activities inside {pe.title}.
             </p>
-            <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1A1B5]">
-              <CalendarDays className="h-4 w-4 text-[#22D3EE]" aria-hidden="true" />
+            <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#756B60]">
+              <CalendarDays className="h-4 w-4 text-[#C8792C]" aria-hidden="true" />
               {loading ? "Loading events..." : `${children.length} ${children.length === 1 ? "Event" : "Events"}`}
             </span>
           </div>
           <span
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/60 text-[#22D3EE] transition-all group-hover:border-[#22D3EE] group-hover:bg-[#453AA4]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E8DCC8] bg-[#FFFAF2] text-[#5B4632] transition-all group-hover:border-[#C8792C] group-hover:bg-[#F4D9A0]"
             aria-hidden="true"
           >
             <ArrowRight className="h-5 w-5" />

@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #5B4632;
+  --color-secondary: #F4D9A0;
+  --color-accent: #C8792C;
+
+  --color-background: #FFFAF2;
+  --color-surface: #FFFFFF;
+  --color-text: #29231D;
+  --color-muted: #756B60;
+  --color-border: #E8DCC8;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;

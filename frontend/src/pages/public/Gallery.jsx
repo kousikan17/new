@@ -36,27 +36,27 @@ export default function Gallery() {
     <>
       <SEO title="Gallery" description="Browse photos from CTUG Association events, workshops, and competitions." />
 
-      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient pt-16 pb-14 text-center sm:pt-24 sm:pb-16">
-        <CosmicGrid />
+      <section className="relative overflow-hidden border-b border-[#4A3827] bg-mocha-hero pt-16 pb-14 text-center text-[#FFFAF2] sm:pt-24 sm:pb-16">
+        <CosmicGrid className="opacity-20" />
         <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
         <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
         <div className="container-page relative z-10 flex flex-col items-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Sparkles className="h-3.5 w-3.5" /> Visual Archive
           </span>
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl"
+            className="font-display text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl"
           >
-            Community <span className="text-[#22D3EE]">Gallery</span>
+            Community <span className="text-[#F4D9A0]">Gallery</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
-            className="mt-4 max-w-2xl text-base text-[#A1A1B5] sm:text-lg"
+            className="mt-4 max-w-2xl text-base text-[#FFFAF2]/85 sm:text-lg"
           >
             Moments captured from our hackathons, technical workshops, competitions, and community events.
           </motion.p>
@@ -71,8 +71,8 @@ export default function Gallery() {
                   onClick={() => setCategory(c)}
                   className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
                     isActive
-                      ? "border-[#22D3EE] bg-[#453AA4] text-[#F8FAFC] shadow-[0_0_18px_rgba(34,211,238,0.28)]"
-                      : "border-[#5C49C6]/35 bg-[#0B0930]/60 text-[#A1A1B5] hover:border-[#22D3EE]/50 hover:text-[#F8FAFC]"
+                      ? "border-[#C8792C] bg-[#C8792C] text-[#29231D] shadow-sm"
+                      : "border-[#F4D9A0]/35 bg-[#4A3827] text-[#FFFAF2] hover:border-[#F4D9A0] hover:bg-[#F4D9A0] hover:text-[#5B4632]"
                   }`}
                 >
                   {c}
@@ -114,15 +114,15 @@ export default function Gallery() {
             <img
               src={resolveImageUrl(active.image_url)}
               alt={active.title || "Gallery photo"}
-              className="mx-auto max-h-[72vh] w-auto rounded-2xl border border-[#5C49C6]/40 object-contain"
+              className="mx-auto max-h-[72vh] w-auto rounded-2xl border border-[#E8DCC8] object-contain"
             />
             <div className="mt-5">
               {active.category && (
-                <span className="mb-2 inline-block rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+                <span className="mb-2 inline-block rounded-full border border-[#E8DCC8] bg-[#F4D9A0]/60 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#5B4632]">
                   {active.category}
                 </span>
               )}
-              <h3 className="font-display text-xl font-bold text-[#F8FAFC] sm:text-2xl">
+              <h3 className="font-display text-xl font-bold text-[#5B4632] sm:text-2xl">
                 {active.title}
               </h3>
             </div>

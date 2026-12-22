@@ -13,7 +13,7 @@ function computeRemaining(targetDate) {
   return { days, hours, minutes, seconds };
 }
 
-export default function CountdownTimer({ targetDate, compact = false, className = "" }) {
+export default function CountdownTimer({ targetDate, compact = false, variant = "light", className = "" }) {
   const [remaining, setRemaining] = useState(() => computeRemaining(targetDate));
 
   useEffect(() => {
@@ -33,19 +33,31 @@ export default function CountdownTimer({ targetDate, compact = false, className 
     { label: compact ? "S" : "Secs", value: remaining.seconds },
   ];
 
+  const isDark = variant === "dark";
+
   return (
     <div className={`flex items-center gap-2 ${className}`} aria-label="Event countdown">
       {units.map((u) => (
         <div
           key={u.label}
-          className={`flex flex-col items-center justify-center rounded-xl border border-[#5C49C6]/40 bg-[#1A1A64]/75 ${
-            compact ? "min-w-[44px] px-2 py-1.5" : "min-w-[58px] px-3 py-2"
-          }`}
+          className={`flex flex-col items-center justify-center rounded-xl border ${
+            isDark
+              ? "border-[#F4D9A0]/35 bg-[#5B4632] text-[#FFFFFF]"
+              : "border-[#E8DCC8] bg-[#FFFAF2] text-[#5B4632]"
+          } ${compact ? "min-w-[44px] px-2 py-1.5" : "min-w-[58px] px-3 py-2"}`}
         >
-          <span className={`font-display font-bold tabular-nums text-[#F8FAFC] ${compact ? "text-base leading-none" : "text-xl leading-none"}`}>
+          <span
+            className={`font-display font-bold tabular-nums ${
+              isDark ? "text-[#FFFFFF]" : "text-[#5B4632]"
+            } ${compact ? "text-base leading-none" : "text-xl leading-none"}`}
+          >
             {String(u.value).padStart(2, "0")}
           </span>
-          <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[#22D3EE]">
+          <span
+            className={`mt-1 text-[10px] font-semibold uppercase tracking-wider ${
+              isDark ? "text-[#F4D9A0]" : "text-[#756B60]"
+            }`}
+          >
             {u.label}
           </span>
         </div>

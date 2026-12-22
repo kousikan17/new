@@ -26,19 +26,19 @@ const CORE_VALUES = [
     icon: Lightbulb,
     title: "Innovation",
     desc: "We push students to experiment, prototype, and build original solutions rather than just consume theory.",
-    accent: "text-[#22D3EE] border-[#22D3EE]/35 bg-[#22D3EE]/10",
+    accent: "text-[#5B4632] border-[#E8DCC8] bg-[#F4D9A0]/60",
   },
   {
     icon: Handshake,
     title: "Collaboration",
     desc: "Every event is designed around teamwork — across years, departments, and technical disciplines.",
-    accent: "text-[#5C49C6] border-[#5C49C6]/45 bg-[#5C49C6]/15",
+    accent: "text-[#29231D] border-[#C8792C]/40 bg-[#C8792C]/20",
   },
   {
     icon: Target,
     title: "Technical Excellence",
     desc: "From workshop depth to competition readiness, we hold our programs to a high engineering standard.",
-    accent: "text-[#F43F75] border-[#F43F75]/40 bg-[#F43F75]/15",
+    accent: "text-[#FFFFFF] border-[#5B4632] bg-[#5B4632]",
   },
 ];
 
@@ -95,19 +95,19 @@ export default function About() {
       />
 
       {/* Cinematic Intro */}
-      <section className="relative overflow-hidden border-b border-[#5C49C6]/25 bg-nexus-gradient py-20 lg:py-28 text-center">
+      <section className="relative overflow-hidden border-b border-[#4A3827] bg-mocha-hero py-20 lg:py-28 text-center text-[#FFFAF2]">
         <CosmicGrid />
         <AmbientGlow color="purple" className="-top-20 left-1/4 h-72 w-72 opacity-30" />
         <AmbientGlow color="cyan" className="bottom-0 right-1/4 h-64 w-64 opacity-20" />
 
         <div className="container-page relative z-10 flex flex-col items-center">
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#5C49C6]/45 bg-[#1A1A64]/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#22D3EE]">
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#4A3827] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4D9A0]">
             <Compass className="h-3.5 w-3.5" /> About CTUG Association
           </span>
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-6xl lg:text-7xl"
+            className="font-display text-4xl font-bold tracking-tight text-[#FFFFFF] sm:text-6xl lg:text-7xl"
           >
             {pageContent?.heading || "Who We Are"}
           </motion.h1>
@@ -115,7 +115,7 @@ export default function About() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.06 }}
-            className="mt-6 max-w-2xl text-base leading-relaxed text-[#A1A1B5] sm:text-lg"
+            className="mt-6 max-w-2xl text-base leading-relaxed text-[#FFFAF2]/85 sm:text-lg"
           >
             {pageContent?.description || DEFAULT_DESCRIPTION}
           </motion.p>
@@ -131,12 +131,12 @@ export default function About() {
             viewport={{ once: true }}
             className="nexus-card relative overflow-hidden p-8 sm:p-10"
           >
-            <HudCorner className="top-0 right-0 text-[#22D3EE]" />
-            <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#22D3EE]/35 bg-[#22D3EE]/10 text-[#22D3EE]">
+            <HudCorner className="top-0 right-0 text-[#C8792C]" />
+            <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
               <Eye className="h-6 w-6" />
             </span>
-            <h2 className="font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">Our Vision</h2>
-            <p className="mt-4 text-base leading-relaxed text-[#A1A1B5] sm:text-lg">
+            <h2 className="font-display text-3xl font-bold text-[#5B4632] sm:text-4xl">Our Vision</h2>
+            <p className="mt-4 text-base leading-relaxed text-[#756B60] sm:text-lg">
               To be the launchpad where every student discovers their potential as an engineer, innovator, and leader —
               equipped to solve meaningful problems with technology.
             </p>
@@ -149,12 +149,12 @@ export default function About() {
             transition={{ delay: 0.08 }}
             className="nexus-card relative overflow-hidden p-8 sm:p-10"
           >
-            <HudCorner className="top-0 right-0 text-[#5C49C6]" />
-            <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#F43F75]/40 bg-[#F43F75]/15 text-[#F43F75]">
+            <HudCorner className="top-0 right-0 text-[#5B4632]" />
+            <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#5B4632] bg-[#5B4632] text-[#F4D9A0]">
               <Target className="h-6 w-6" />
             </span>
-            <h2 className="font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">Our Mission</h2>
-            <p className="mt-4 text-base leading-relaxed text-[#A1A1B5] sm:text-lg">
+            <h2 className="font-display text-3xl font-bold text-[#5B4632] sm:text-4xl">Our Mission</h2>
+            <p className="mt-4 text-base leading-relaxed text-[#756B60] sm:text-lg">
               To organize high-impact workshops, hackathons, and industry collaborations that build practical skills and
               connect students with real-world engineering opportunities.
             </p>
@@ -169,15 +169,15 @@ export default function About() {
           transition={{ delay: 0.12 }}
           className="nexus-card mt-6 p-8 sm:p-10"
         >
-          <h3 className="font-display text-2xl font-bold text-[#F8FAFC] sm:text-3xl mb-6">Strategic Objectives</h3>
+          <h3 className="font-display text-2xl font-bold text-[#5B4632] sm:text-3xl mb-6">Strategic Objectives</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             {OBJECTIVES.map((o) => (
               <div
                 key={o}
-                className="flex items-start gap-3.5 rounded-2xl border border-[#5C49C6]/30 bg-[#0B0930]/60 p-5"
+                className="flex items-start gap-3.5 rounded-2xl border border-[#E8DCC8] bg-[#FFFAF2] p-5"
               >
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#22D3EE]" />
-                <p className="text-sm sm:text-base leading-relaxed text-[#A1A1B5]">{o}</p>
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#C8792C]" />
+                <p className="text-sm sm:text-base leading-relaxed text-[#29231D]">{o}</p>
               </div>
             ))}
           </div>
@@ -185,7 +185,7 @@ export default function About() {
       </section>
 
       {/* Core Values */}
-      <section className="relative border-y border-[#5C49C6]/25 bg-[#1A1A64]/20 py-20 lg:py-24">
+      <section className="relative border-y border-[#E8DCC8] bg-[#F4D9A0]/20 py-20 lg:py-24">
         <div className="container-page relative z-10">
           <SectionTitle
             eyebrow="Principles"
@@ -206,8 +206,8 @@ export default function About() {
                 <span className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border ${c.accent}`}>
                   <c.icon className="h-8 w-8" />
                 </span>
-                <h3 className="font-display text-2xl font-bold text-[#F8FAFC]">{c.title}</h3>
-                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#A1A1B5]">{c.desc}</p>
+                <h3 className="font-display text-2xl font-bold text-[#5B4632]">{c.title}</h3>
+                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#756B60]">{c.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -232,13 +232,13 @@ export default function About() {
               className="nexus-card flex flex-col p-6"
             >
               <div className="mb-4 flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#5C49C6]/45 bg-[#2C2A89]/55 text-[#22D3EE]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#F4D9A0]/60 text-[#5B4632]">
                   <step.icon className="h-5 w-5" />
                 </span>
-                <span className="font-display text-xs font-bold text-[#5C49C6]">0{i + 1}</span>
+                <span className="font-display text-xs font-bold text-[#C8792C]">0{i + 1}</span>
               </div>
-              <h3 className="font-display text-lg font-bold text-[#F8FAFC]">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#A1A1B5]">{step.desc}</p>
+              <h3 className="font-display text-lg font-bold text-[#5B4632]">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#756B60]">{step.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -246,7 +246,7 @@ export default function About() {
 
       {/* Faculty & Leadership Preview */}
       {leadersPreview.length > 0 && (
-        <section className="border-t border-[#5C49C6]/25 py-20 lg:py-24">
+        <section className="border-t border-[#E8DCC8] py-20 lg:py-24">
           <div className="container-page">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <SectionTitle
